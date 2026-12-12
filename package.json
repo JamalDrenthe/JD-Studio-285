@@ -1,0 +1,13 @@
+{
+  "name": "jd-studio-285-core-proof",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test daw-core.test.mjs",
+    "test:chromium": "node chromium.test.mjs",
+    "build": "node build.mjs",
+    "dev": "node serve.mjs"
+  },
+  "engines": { "node": ">=20" }
+}
