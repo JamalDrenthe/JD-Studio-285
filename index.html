@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JD Studio 285 | Audio-engine proef</title>
+<style>
+*{box-sizing:border-box}body{max-width:48rem;margin:3rem auto;padding:0 1rem;background:#111720;color:#edf2f7;font:1rem/1.6 system-ui}section{border:1px solid #536985;padding:1rem;border-radius:.75rem;display:grid;gap:.8rem}fieldset{border:1px solid #536985;min-width:0}#steps{display:grid;grid-template-columns:repeat(8,1fr);gap:.25rem}#steps label{text-align:center;min-height:44px;background:#1f2937;border-radius:.25rem}#steps label:has(input:checked){background:#233e79}button,input,audio{max-width:100%}button{min-height:44px;margin-right:.5rem}input[type=range]{width:100%}a{color:#c1d6ff}
+</style>
+<h1>JD Studio 285</h1><p><strong>Technische bèta · lokaal</strong></p><p>Lokale proef: importeer één sample en bouw een patroon. Er wordt niets geüpload.</p>
+<main><section><label>Audio kiezen <input id="file" type="file" accept="audio/*,.wav,.mp3,.ogg,.flac,.m4a"></label>
+<fieldset><legend>Stappen</legend><div id="steps"></div></fieldset>
+<label>BPM <input id="bpm" type="number" min="40" max="240" value="120"></label>
+<label>Volume <input id="gain" type="range" min="0" max="1" value=".75" step=".01"></label>
+<label>Pan <input id="pan" type="range" min="-1" max="1" value="0" step=".01"></label>
+<label>Low-pass (Hz) <input id="filter" type="range" min="40" max="20000" value="20000"></label>
+<div><button id="play" disabled>Speel één maat</button><button id="stop" disabled>Stop</button><button id="export" disabled>Maak WAV</button></div>
+<a id="download" download="285-pattern.wav" hidden>WAV downloaden</a><p role="status">Kies een kort audiobestand.</p></section></main>
+<script type="module" src="./demo.mjs"></script>
+</html>
