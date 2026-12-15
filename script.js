@@ -395,4 +395,29 @@
       }
     });
   });
+
+  /* ------------------------------------------------------------------------
+     6. Login Password Toggle & Forgot Password Panel
+     ------------------------------------------------------------------------ */
+  const togglePwBtn = document.getElementById('toggle-login-password');
+  const loginPwInput = document.getElementById('login-password');
+  if (togglePwBtn && loginPwInput) {
+    togglePwBtn.addEventListener('click', () => {
+      const showing = loginPwInput.type === 'text';
+      loginPwInput.type = showing ? 'password' : 'text';
+      togglePwBtn.textContent = showing ? 'Toon' : 'Verberg';
+      togglePwBtn.setAttribute('aria-pressed', showing ? 'false' : 'true');
+      togglePwBtn.setAttribute('aria-label', showing ? 'Toon wachtwoord' : 'Verberg wachtwoord');
+    });
+  }
+
+  const forgotBtn = document.getElementById('forgot-password-btn');
+  const resetPanel = document.getElementById('reset-panel');
+  if (forgotBtn && resetPanel) {
+    forgotBtn.addEventListener('click', () => {
+      const isOpen = resetPanel.classList.toggle('is-open');
+      resetPanel.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
+      forgotBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    });
+  }
 })();
