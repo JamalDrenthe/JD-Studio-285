@@ -2094,3 +2094,13 @@ button {
     transition: none;
   }
 }
+
+.pricing-common {
+  margin-block-start: 1.5rem;
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 1px solid rgba(128, 226, 226, .22);
+  border-radius: 1.1rem;
+  background: rgba(68, 130, 134, .10);
+}
+.pricing-common h2 { margin-block-end: .75rem; }
+.pricing-common p { margin-block-start: 1rem; }
