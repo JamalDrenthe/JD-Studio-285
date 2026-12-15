@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JD Studio 285 — Vocal Studio &amp; Browser DAW</title>
+  <meta
+    name="description"
+    content="Neem vocals op, arrangeer tracks en mix direct in je browser met JD Studio 285. Inclusief live Parametric EQ, JD Legacy-presets, lokale .s285-sessies en 48 kHz stereo WAV-export."
+  />
+  <meta name="theme-color" content="#0b0f17" />
+  <meta property="og:title" content="JD Studio 285 — Vocal Studio &amp; Browser DAW" />
+  <meta
+    property="og:description"
+    content="Opnemen, arrangeren en mixen direct in je browser met live effecten, JD Legacy-presets en stereo WAV-export."
+  />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://studio.jamaldrenthe.com/" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="icon" type="image/png" href="assets/jdlogo-dark-transparent.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand-lockup" aria-label="JD Studio 285 Home">
+        <img
+          src="assets/jdlogo-dark-transparent.png"
+          alt="Jamal Drenthe"
+          class="brand-logo"
+          width="38"
+          height="24"
+        />
+        <span class="brand-wordmark">
+          <span class="brand-studio">STUDIO</span>
+          <span class="brand-num">285</span>
+        </span>
+      </a>
+
+      <nav class="site-nav" aria-label="Hoofdnavigatie">
+        <a href="vocal-studio.html">Vocal Studio</a>
+        <a href="productie.html">Productie</a>
+        <a href="prijzen.html">Prijzen</a>
+        <a href="faq.html">FAQ</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+
+      <div class="header-actions">
+        <a
+          id="nav-open-webapp"
+          href="https://studio.jamaldrenthe.com/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-primary btn-sm"
+        >
+          <span>Open WebApp</span>
+          <svg class="btn-icon btn-icon-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M4.5 10h11m0 0-4.5-4.5M15.5 10 11 14.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </a>
+        <button
+          type="button"
+          id="hamburger-btn"
+          class="hamburger-btn"
+          aria-label="Open menu"
+          aria-expanded="false"
+          aria-controls="nav-drawer"
+        >
+          <span class="hamburger-lines" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Standard Hamburger Menu Drawer -->
+  <div id="drawer-backdrop" class="drawer-backdrop" aria-hidden="true"></div>
+  <aside id="nav-drawer" class="nav-drawer" aria-label="Menunavigatie" aria-hidden="true">
+    <div class="drawer-header">
+      <a href="index.html" class="brand-lockup">
+        <img
+          src="assets/jdlogo-dark-transparent.png"
+          alt="Jamal Drenthe"
+          class="brand-logo"
+          width="38"
+          height="24"
+        />
+        <span class="brand-wordmark">
+          <span class="brand-studio">STUDIO</span>
+          <span class="brand-num">285</span>
+        </span>
+      </a>
+      <button type="button" id="drawer-close" class="drawer-close" aria-label="Sluit menu">&times;</button>
+    </div>
+
+    <p class="drawer-group-label mono">Studio</p>
+    <nav class="drawer-nav" aria-label="Studio pagina's">
+      <a href="index.html" class="is-current">Home</a>
+      <a href="vocal-studio.html">Vocal Studio</a>
+      <a href="productie.html">Productie</a>
+      <a href="prijzen.html">Prijzen</a>
+    </nav>
+
+    <p class="drawer-group-label mono">Support</p>
+    <nav class="drawer-nav" aria-label="Support pagina's">
+      <a href="faq.html">FAQ</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+
+    <p class="drawer-group-label mono">Account</p>
+    <nav class="drawer-nav" aria-label="Account pagina's">
+      <a href="inloggen.html">Inloggen</a>
+      <a href="aanmelden.html">Aanmelden</a>
+    </nav>
+
+    <div class="drawer-footer">
+      <a
+        href="https://studio.jamaldrenthe.com/"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn btn-primary"
+      >
+        <span>Open de WebApp</span>
+        <svg class="btn-icon btn-icon-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path d="M4.5 10h11m0 0-4.5-4.5M15.5 10 11 14.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </a>
+    </div>
+  </aside>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-content">
+          <p class="hero-eyebrow mono">Vocal Studio &amp; Browser DAW</p>
+          <h1 class="hero-title">Opnemen, arrangeren en mixen. Direct in je browser.</h1>
+          <p class="hero-subtitle">
+            JD Studio 285 geeft je een complete vocale studio en multi-track DAW zonder downloads of plugins.
+            Werk met live Parametric EQ, het 10-slots JD Legacy-rack, lokale sessies en directe 48 kHz stereo WAV-export.
+          </p>
+
+          <div class="hero-actions">
+            <a
+              id="hero-open-webapp"
+              href="https://studio.jamaldrenthe.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-primary btn-lg"
+            >
+              <span>Open de WebApp</span>
+              <svg class="btn-icon btn-icon-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M4.5 10h11m0 0-4.5-4.5M15.5 10 11 14.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
+            <a id="hero-explore" href="#vocal-studio" class="btn btn-secondary btn-lg">
+              <span>Bekijk de studio</span>
+            </a>
+          </div>
+
+          <div class="spec-strip mono" aria-label="Technische specificaties">
+            <span class="spec-item"><span class="spec-dot" aria-hidden="true"></span>48 kHz · Stereo</span>
+            <span class="spec-item"><span class="spec-dot spec-dot--rec" aria-hidden="true"></span>Direct opnemen</span>
+            <span class="spec-item">Lokaal &amp; .s285 sessies</span>
+            <span class="spec-item">WAV-export</span>
+          </div>
+        </div>
+
+        <!-- Real WebApp Preview -->
+        <div class="studio-frame">
+          <div class="studio-frame-bar mono">
+            <div class="studio-frame-left">
+              <span class="window-dots" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </span>
+              <span class="studio-url">studio.jamaldrenthe.com</span>
+            </div>
+
+            <div class="mode-switcher" role="group" aria-label="Kies studio-weergave">
+              <button
+                type="button"
+                id="mode-tab-vocal"
+                class="mode-tab"
+                data-mode="vocal"
+                data-src="assets/studio-285-preview.png"
+                data-alt="Interface van JD Studio 285 Vocal Studio met Vocal Playlist, 5-kanaals Mixer, Parametric EQ en macro-regelaars"
+                data-status="Vocal Studio 2 · Ready"
+                aria-pressed="true"
+              >
+                Vocal Studio
+              </button>
+              <button
+                type="button"
+                id="mode-tab-production"
+                class="mode-tab"
+                data-mode="production"
+                data-src="assets/production-preview.png"
+                data-alt="Interface van JD Studio 285 Production-modus met 18-sporen Playlist, Panel Picker, transportbalk en Quantum Multiverse Arrangement"
+                data-status="Production · 18 Tracks"
+                aria-pressed="false"
+              >
+                Production
+              </button>
+            </div>
+
+            <div class="studio-meters">
+              <span class="meter-bars" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span>
+              </span>
+              <span id="studio-preview-status">Vocal Studio 2 · Ready</span>
+            </div>
+          </div>
+
+          <a
+            id="preview-open-webapp"
+            href="https://studio.jamaldrenthe.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="studio-screen"
+            aria-label="Open JD Studio 285 WebApp op studio.jamaldrenthe.com"
+          >
+            <img
+              id="studio-preview-img"
+              src="assets/studio-285-preview.png"
+              alt="Interface van JD Studio 285 Vocal Studio met Vocal Playlist, 5-kanaals Mixer, Parametric EQ en macro-regelaars"
+              width="1280"
+              height="720"
+            />
+            <span class="studio-screen-cta">
+              <span>Start sessie in de WebApp</span>
+              <svg class="btn-icon btn-icon-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M4.5 10h11m0 0-4.5-4.5M15.5 10 11 14.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Vocal Studio & Interactive Preset Preview -->
+    <section id="vocal-studio" class="section">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-label mono">01 · Vocal Studio</p>
+          <h2 class="section-title">Gebouwd voor snelle vocal-sessies met direct resultaat</h2>
+          <p class="section-desc">
+            Van je eerste take tot een gebalanceerde mix: elke track is voorbereid met eigen routing, kleurcodering en directe mix-presets.
+          </p>
+        </div>
+
+        <div class="split-grid">
+          <ul class="feature-list">
+            <li>
+              <h3>5-sporen Vocal Playlist</h3>
+              <p>
+                Start direct met Lead Vocal, Double, Ad-libs, Harmony en Instrumental — inclusief Mute/Solo, Snap 1/16, Split at cursor en Take editor.
+              </p>
+            </li>
+            <li>
+              <h3>Mic Check, Count-in &amp; Auto Level</h3>
+              <p>
+                Selecteer je microfoon, luister mee via Monitor en laat nieuwe takes automatisch op niveau zetten voor een constante opnameketen.
+              </p>
+            </li>
+            <li>
+              <h3>Console Mixer met macro-regelaars</h3>
+              <p>
+                Stel per kanaal volume en pan in, gebruik Auto Mix of draai direct aan Body, Air, Room en Delay met Master stereo glue &amp; limiter.
+              </p>
+            </li>
+          </ul>
+
+          <!-- Interactive Mix Preset & EQ Preview -->
+          <div class="eq-console" aria-label="Interactieve Mix Preset en Parametric EQ voorvertoning">
+            <div class="eq-console-top">
+              <h3 class="eq-console-title">Live Parametric EQ · Preset Preview</h3>
+              <span id="eq-active-preset" class="eq-console-tag mono">Clean Lead</span>
+            </div>
+
+            <div class="preset-tabs" role="group" aria-label="Kies een mix preset">
+              <button type="button" class="preset-btn" data-preset="cleanLead" aria-pressed="true">Clean Lead</button>
+              <button type="button" class="preset-btn" data-preset="rapFocus" aria-pressed="false">Rap Focus</button>
+              <button type="button" class="preset-btn" data-preset="silkRnb" aria-pressed="false">Silk R&amp;B</button>
+              <button type="button" class="preset-btn" data-preset="wideDoubles" aria-pressed="false">Wide Doubles</button>
+              <button type="button" class="preset-btn" data-preset="airyAdlibs" aria-pressed="false">Airy Ad-libs</button>
+              <button type="button" class="preset-btn" data-preset="jdLegacy" aria-pressed="false">JD Legacy Vocal</button>
+            </div>
+
+            <div class="eq-display">
+              <svg class="eq-svg" viewBox="0 0 420 150" preserveAspectRatio="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="eqFill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.28" />
+                    <stop offset="100%" stop-color="#2dd4bf" stop-opacity="0.0" />
+                  </linearGradient>
+                </defs>
+                <!-- Subtle reference zero-dB line -->
+                <line x1="0" y1="78" x2="420" y2="78" stroke="rgba(255,255,255,0.12)" stroke-dasharray="3 4" />
+                <path id="eq-area" d="" fill="url(#eqFill)" />
+                <path id="eq-curve" d="" fill="none" stroke="#2dd4bf" stroke-width="2.5" stroke-linecap="round" />
+                <circle id="eq-dot-1" cx="110" cy="78" r="4" fill="#2dd4bf" />
+                <circle id="eq-dot-2" cx="275" cy="66" r="4" fill="#2dd4bf" />
+                <circle id="eq-dot-3" cx="355" cy="64" r="4" fill="#2dd4bf" />
+              </svg>
+              <div class="eq-axis mono">
+                <span>20 Hz</span>
+                <span>100 Hz</span>
+                <span>1 kHz</span>
+                <span>10 kHz</span>
+                <span>20 kHz</span>
+              </div>
+            </div>
+
+            <div class="eq-params mono">
+              <div class="param-cell">
+                <span class="param-label">Low cut</span>
+                <span id="param-lowcut" class="param-value">85 Hz</span>
+              </div>
+              <div class="param-cell">
+                <span class="param-label">Body</span>
+                <span id="param-body" class="param-value">0 dB</span>
+              </div>
+              <div class="param-cell">
+                <span class="param-label">Presence</span>
+                <span id="param-presence" class="param-value">+2 dB</span>
+              </div>
+              <div class="param-cell">
+                <span class="param-label">Air</span>
+                <span id="param-air" class="param-value">+2 dB</span>
+              </div>
+              <div class="param-cell">
+                <span class="param-label">Room</span>
+                <span id="param-room" class="param-value">12%</span>
+              </div>
+              <div class="param-cell">
+                <span class="param-label">Delay</span>
+                <span id="param-delay" class="param-value">6%</span>
+              </div>
+            </div>
+
+            <p id="eq-preset-note" class="eq-note">
+              Heldere, directe lead-vocal balans met gecontroleerde laag-afval en subtiele lucht in het hoog.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live FX & JD Legacy Rack -->
+    <section id="effects" class="section">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-label mono">02 · Live FX &amp; JD Legacy</p>
+          <h2 class="section-title">Real-time DSP en het 10-slots JD Legacy-rack</h2>
+          <p class="section-desc">
+            Combineer nauwkeurige live effecten met de herkenbare JD Legacy vocal-modules. Klik op een slot om de keten te verkennen.
+          </p>
+        </div>
+
+        <div class="rack-grid">
+          <article class="panel-card">
+            <div class="panel-card-header">
+              <h3>Live FX &amp; Routing</h3>
+              <span class="panel-card-meta mono">REAL-TIME DSP</span>
+            </div>
+            <div class="fx-modules">
+              <div class="fx-module">
+                <strong>Parametric EQ</strong>
+                <span class="mono">Low cut · Body · Presence · Mid Hz · Q · Air</span>
+              </div>
+              <div class="fx-module">
+                <strong>Vocal Cleanup</strong>
+                <span class="mono">Noise Gate · De-esser</span>
+              </div>
+              <div class="fx-module">
+                <strong>Compressor</strong>
+                <span class="mono">Threshold · Ratio · Attack · Release</span>
+              </div>
+              <div class="fx-module">
+                <strong>FX Sends &amp; Motion</strong>
+                <span class="mono">Post-fader Room &amp; Delay · LFO Pan</span>
+              </div>
+              <div class="fx-module">
+                <strong>Routing &amp; Master</strong>
+                <span class="mono">Vocals · Music · Master · Solo stem</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="panel-card">
+            <div class="panel-card-header">
+              <h3>JD Legacy Rack</h3>
+              <span id="legacy-count" class="panel-card-meta mono">6 / 10 ACTIEF</span>
+            </div>
+            <div class="legacy-slots" role="group" aria-label="JD Legacy 10-slot effectketen">
+              <button type="button" class="legacy-slot is-active" aria-pressed="true">
+                <span class="slot-num mono">01</span>
+                <span>Center Wave</span>
+                <span class="slot-led" aria-hidden="true"></span>
+              </button>
+              <button type="button" class="legacy-slot is-active" aria-pressed="true">
+                <span class="slot-num mono">02</span>
+                <span>VocalComp 8:1</span>
+                <span class="slot-led" aria-hidden="true"></span>
+              </button>
+              <button type="button" class="legacy-slot is-active" aria-pressed="true">
+                <span class="slot-num mono">03</span>
+                <span>Tight and Close</span>
+                <span class="slot-led" aria-hidden="true"></span>
+              </button>
+              <button type="button" class="legacy-slot" aria-pressed="false">
+                <span class="slot-num mono">04</span>
+                <span>Heavy &amp; Wide</span>
+                <span class="slot-led" aria-hidden="true"></span>
+              </button>
+              <button type="button" class="legacy-slot is-active" aria-pressed="true">
+                <span class="slot-num mono">05</span>
+                <span>SpitClear ≈</span>
+                <span class="slot-led" aria-hidden="true"></span>
+              </button>
+              <button type="button" class="legacy-slot" aria-pressed="false">
+                <span class="slot-num mono">06</span>
+                <span>Mackie High Boost</span>
+                <span class="slot-led" aria-hidden="true"></span>
+              </button>
+              <button type="button" class="legacy-slot is-active" aria-pressed="true">
+                <span class="slot-num mono">07</span>
+                <span>Kill the Mic Rumble</span>
+                <span class="slot-led" aria-hidden="true"></span>
+              </button>
+              <button type="button" class="legacy-slot" aria-pressed="false">
+                <span class="slot-num mono">08</span>
+                <span>High Hiss Reduction</span>
+                <span class="slot-led" aria-hidden="true"></span>
+              </button>
+              <button type="button" class="legacy-slot" aria-pressed="false">
+                <span class="slot-num mono">09</span>
+                <span>Normalize</span>
+                <span class="slot-led" aria-hidden="true"></span>
+              </button>
+              <button type="button" class="legacy-slot is-active" aria-pressed="true">
+                <span class="slot-num mono">10</span>
+                <span>Hard Limiting</span>
+                <span class="slot-led" aria-hidden="true"></span>
+              </button>
+            </div>
+            <p class="panel-footnote">
+              Direct beschikbaar in het Legacy-tabblad van de WebApp.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Two Workspaces -->
+    <section id="workspaces" class="section">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-label mono">03 · Twee werkomgevingen</p>
+          <h2 class="section-title">Schakel naadloos tussen Vocal Studio en Production</h2>
+          <p class="section-desc">
+            Of je nu snel een vocal wilt vastleggen of een compleet arrangement wilt bouwen — beide omgevingen zitten in dezelfde WebApp.
+          </p>
+        </div>
+
+        <div class="workspace-grid">
+          <article class="workspace-card">
+            <div>
+              <span class="workspace-kicker mono">Standaard weergave</span>
+              <h3>Vocal Studio</h3>
+              <p>
+                Gericht op snel opnemen, dubbels en ad-libs stapelen, live effecten afstellen en direct een schone stereo WAV of solo stem exporteren.
+              </p>
+            </div>
+            <a
+              href="https://studio.jamaldrenthe.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="workspace-preview"
+              aria-label="Bekijk Vocal Studio in de WebApp"
+            >
+              <img
+                src="assets/studio-285-preview.png"
+                alt="Screenshot van JD Studio 285 Vocal Studio met Vocal Playlist, Mixer en Parametric EQ"
+                width="1280"
+                height="720"
+              />
+            </a>
+            <div class="workspace-tags mono">
+              <span>Vocal Playlist</span>
+              <span>5 Inserts + Master</span>
+              <span>Auto Mix</span>
+              <span>.s285 Sessies</span>
+            </div>
+          </article>
+
+          <article class="workspace-card">
+            <div>
+              <span class="workspace-kicker mono">Uitgebreide DAW-modus</span>
+              <h3>Production Workspace</h3>
+              <p>
+                Schakel met één klik naar Production voor Playlist, Channel Rack, Piano Roll en Mixer, en importeer je arrangement direct als backing track.
+              </p>
+            </div>
+            <a
+              href="https://studio.jamaldrenthe.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="workspace-preview"
+              aria-label="Bekijk Production Workspace in de WebApp"
+            >
+              <img
+                src="assets/production-preview.png"
+                alt="Screenshot van JD Studio 285 Production Workspace met 18-sporen Playlist, Panel Picker en transportbalk"
+                width="1280"
+                height="720"
+                loading="lazy"
+              />
+            </a>
+            <div class="workspace-tags mono">
+              <span>18-sporen Playlist</span>
+              <span>Channel Rack</span>
+              <span>Piano Roll</span>
+              <span>Mixer &amp; Automation</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Workflow -->
+    <section id="workflow" class="section">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-label mono">04 · Workflow</p>
+          <h2 class="section-title">In drie stappen van idee naar stereo WAV</h2>
+        </div>
+
+        <div class="steps-grid">
+          <article class="step-card">
+            <span class="step-num mono">01</span>
+            <h3>Open &amp; stel je microfoon in</h3>
+            <p>
+              Ga naar studio.jamaldrenthe.com, doe een korte Mic Check en sleep eventueel direct een instrumental in de Vocal Playlist.
+            </p>
+          </article>
+
+          <article class="step-card">
+            <span class="step-num mono">02</span>
+            <h3>Vorm je sound met presets</h3>
+            <p>
+              Kies een Mix Preset zoals Clean Lead of JD Legacy Vocal en stuur je klank bij met de live Parametric EQ, compressor en macro-knoppen.
+            </p>
+          </article>
+
+          <article class="step-card">
+            <span class="step-num mono">03</span>
+            <h3>Bewaar lokaal of exporteer WAV</h3>
+            <p>
+              Werk lokaal zonder verplicht account, log in voor je privépresets in de cloud of exporteer direct een 48 kHz stereo WAV-bestand.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section class="cta-section">
+      <div class="container">
+        <div class="cta-box">
+          <div class="cta-copy">
+            <h2>Klaar om je volgende sessie te starten?</h2>
+            <p>
+              Open JD Studio 285 direct in je browser. Geen installatie nodig — je kunt lokaal werken of inloggen met Google om je privépresets te synchroniseren.
+            </p>
+          </div>
+          <div class="cta-actions">
+            <a
+              id="cta-open-webapp"
+              href="https://studio.jamaldrenthe.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-primary btn-lg"
+            >
+              <span>Open JD Studio 285</span>
+              <svg class="btn-icon btn-icon-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M4.5 10h11m0 0-4.5-4.5M15.5 10 11 14.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
+            <span class="cta-hint mono">studio.jamaldrenthe.com</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="brand-lockup">
+        <img
+          src="assets/jdlogo-dark-transparent.png"
+          alt="Jamal Drenthe"
+          class="brand-logo"
+          width="38"
+          height="24"
+        />
+        <span class="brand-wordmark">
+          <span class="brand-studio">STUDIO</span>
+          <span class="brand-num">285</span>
+        </span>
+      </div>
+
+      <div class="footer-meta mono">
+        <span>48 kHz · Stereo · Vocal Studio 2</span>
+        <a
+          id="footer-open-webapp"
+          href="https://studio.jamaldrenthe.com/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          studio.jamaldrenthe.com ↗
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

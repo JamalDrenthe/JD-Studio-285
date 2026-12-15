@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prijzen — JD Studio 285</title>
+  <meta name="description" content="Kies het JD Studio 285 abonnement dat bij jouw studio past: €30, €100 of €200 per maand." />
+  <meta name="theme-color" content="#0b0f17" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/png" href="assets/jdlogo-dark-transparent.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand-lockup" aria-label="JD Studio 285 Home">
+        <img src="assets/jdlogo-dark-transparent.png" alt="Jamal Drenthe" class="brand-logo" width="38" height="24" />
+        <span class="brand-wordmark"><span class="brand-studio">STUDIO</span><span class="brand-num">285</span></span>
+      </a>
+      <nav class="site-nav" aria-label="Hoofdnavigatie">
+        <a href="vocal-studio.html">Vocal Studio</a>
+        <a href="productie.html">Productie</a>
+        <a href="prijzen.html" class="is-current">Prijzen</a>
+        <a href="faq.html">FAQ</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+      <div class="header-actions">
+        <a id="nav-open-webapp" href="https://studio.jamaldrenthe.com/" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
+          <span>Open WebApp</span>
+          <svg class="btn-icon btn-icon-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M4.5 10h11m0 0-4.5-4.5M15.5 10 11 14.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </a>
+        <button type="button" id="hamburger-btn" class="hamburger-btn" aria-label="Open menu" aria-expanded="false" aria-controls="nav-drawer">
+          <span class="hamburger-lines" aria-hidden="true"><span></span><span></span><span></span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div id="drawer-backdrop" class="drawer-backdrop" aria-hidden="true"></div>
+  <aside id="nav-drawer" class="nav-drawer" aria-label="Menunavigatie" aria-hidden="true">
+    <div class="drawer-header">
+      <a href="index.html" class="brand-lockup">
+        <img src="assets/jdlogo-dark-transparent.png" alt="Jamal Drenthe" class="brand-logo" width="38" height="24" />
+        <span class="brand-wordmark"><span class="brand-studio">STUDIO</span><span class="brand-num">285</span></span>
+      </a>
+      <button type="button" id="drawer-close" class="drawer-close" aria-label="Sluit menu">&times;</button>
+    </div>
+    <p class="drawer-group-label mono">Studio</p>
+    <nav class="drawer-nav" aria-label="Studio pagina's">
+      <a href="index.html">Home</a>
+      <a href="vocal-studio.html">Vocal Studio</a>
+      <a href="productie.html">Productie</a>
+      <a href="prijzen.html" class="is-current">Prijzen</a>
+    </nav>
+    <p class="drawer-group-label mono">Support</p>
+    <nav class="drawer-nav" aria-label="Support pagina's">
+      <a href="faq.html">FAQ</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+    <p class="drawer-group-label mono">Account</p>
+    <nav class="drawer-nav" aria-label="Account pagina's">
+      <a href="inloggen.html">Inloggen</a>
+      <a href="aanmelden.html">Aanmelden</a>
+    </nav>
+    <div class="drawer-footer">
+      <a href="https://studio.jamaldrenthe.com/" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+        <span>Open de WebApp</span>
+        <svg class="btn-icon btn-icon-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path d="M4.5 10h11m0 0-4.5-4.5M15.5 10 11 14.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </a>
+    </div>
+  </aside>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <div class="page-hero-inner">
+          <p class="section-label mono">Prijzen · Transparante abonnementen</p>
+          <h1 class="page-hero-title">Kies het pakket dat past bij jouw workflow</h1>
+          <p class="page-hero-desc">
+            Maandelijks opzegbaar, direct toegang in je browser en altijd 48 kHz stereo WAV-export. Begin met Vocal Studio of schaal op naar volledige Production- en studio-workflows.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top: 32px; border-top: none;">
+      <div class="container">
+        <div class="pricing-grid">
+          <!-- €30 p/m -->
+          <article class="pricing-card">
+            <div>
+              <div class="pricing-tier-top">
+                <h2 class="pricing-tier-name">Starter</h2>
+                <span class="pricing-tag mono">VOCAL</span>
+              </div>
+              <div class="price-row">
+                <span class="price-amount mono">€30</span>
+                <span class="price-period">/ maand</span>
+              </div>
+              <p class="pricing-desc">
+                Ideaal voor artiesten en vocalisten die snel strakke vocal-sessies willen opnemen en mixen.
+              </p>
+              <ul class="pricing-features">
+                <li>Volledige Vocal Studio in de browser</li>
+                <li>5-sporen Vocal Playlist &amp; Auto Level</li>
+                <li>Live Parametric EQ, Compressor &amp; De-esser</li>
+                <li>10-slots JD Legacy Rack presets</li>
+                <li>Lokale .s285 sessies &amp; 48 kHz stereo WAV-export</li>
+              </ul>
+            </div>
+            <a id="plan-starter-cta" href="aanmelden.html?plan=starter" class="btn btn-secondary">
+              <span>Kies Starter (€30 p/m)</span>
+            </a>
+          </article>
+
+          <!-- €100 p/m -->
+          <article class="pricing-card pricing-card--featured">
+            <div>
+              <div class="pricing-tier-top">
+                <h2 class="pricing-tier-name">Pro</h2>
+                <span class="pricing-tag mono">MEEST GEKOZEN</span>
+              </div>
+              <div class="price-row">
+                <span class="price-amount mono">€100</span>
+                <span class="price-period">/ maand</span>
+              </div>
+              <p class="pricing-desc">
+                Voor producers en zelfstandige artiesten die zowel Vocal Studio als de volledige Production Workspace gebruiken.
+              </p>
+              <ul class="pricing-features">
+                <li>Alles uit Starter (€30 p/m)</li>
+                <li>Volledige Production Workspace (18-sporen Playlist)</li>
+                <li>Channel Rack, Piano Roll, Mixer &amp; Automation</li>
+                <li>Privépresets &amp; cloud-synchronisatie via account</li>
+                <li>Solo stem-export &amp; Production-mix als backing track</li>
+              </ul>
+            </div>
+            <a id="plan-pro-cta" href="aanmelden.html?plan=pro" class="btn btn-primary">
+              <span>Kies Pro (€100 p/m)</span>
+              <svg class="btn-icon btn-icon-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M4.5 10h11m0 0-4.5-4.5M15.5 10 11 14.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
+          </article>
+
+          <!-- €200 p/m -->
+          <article class="pricing-card">
+            <div>
+              <div class="pricing-tier-top">
+                <h2 class="pricing-tier-name">Studio</h2>
+                <span class="pricing-tag mono">ALL-IN</span>
+              </div>
+              <div class="price-row">
+                <span class="price-amount mono">€200</span>
+                <span class="price-period">/ maand</span>
+              </div>
+              <p class="pricing-desc">
+                Voor professionele opnamestudio’s, labels en teams die maximale capaciteit en directe ondersteuning nodig hebben.
+              </p>
+              <ul class="pricing-features">
+                <li>Alles uit Pro (€100 p/m)</li>
+                <li>Onbeperkte cloudprojecten &amp; gedeelde preset-banken</li>
+                <li>Prioriteit support &amp; snelle technische begeleiding</li>
+                <li>Vroege toegang tot nieuwe DSP- en AI-modules</li>
+                <li>Persoonlijke studio-onboarding op maat</li>
+              </ul>
+            </div>
+            <a id="plan-studio-cta" href="aanmelden.html?plan=studio" class="btn btn-secondary">
+              <span>Kies Studio (€200 p/m)</span>
+            </a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-section">
+      <div class="container">
+        <div class="cta-box">
+          <div class="cta-copy">
+            <h2>Eerst direct testen in je browser?</h2>
+            <p>
+              Open JD Studio 285 zonder verplicht account om lokaal kennis te maken met de Vocal Studio en Production Workspace.
+            </p>
+          </div>
+          <div class="cta-actions">
+            <a href="https://studio.jamaldrenthe.com/" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-lg">
+              <span>Open de WebApp</span>
+              <svg class="btn-icon btn-icon-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M4.5 10h11m0 0-4.5-4.5M15.5 10 11 14.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
+            <span class="cta-hint mono">Vragen? Bekijk de <a href="faq.html" style="color: var(--accent-teal);">FAQ</a> of neem <a href="contact.html" style="color: var(--accent-teal);">contact</a> op.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <a href="index.html" class="brand-lockup">
+        <img src="assets/jdlogo-dark-transparent.png" alt="Jamal Drenthe" class="brand-logo" width="38" height="24" />
+        <span class="brand-wordmark"><span class="brand-studio">STUDIO</span><span class="brand-num">285</span></span>
+      </a>
+      <div class="footer-meta mono">
+        <a href="prijzen.html">Prijzen</a>
+        <a href="faq.html">FAQ</a>
+        <a href="contact.html">Contact</a>
+        <a href="https://studio.jamaldrenthe.com/" target="_blank" rel="noopener noreferrer">studio.jamaldrenthe.com ↗</a>
+      </div>
+    </div>
+  </footer>
+  <script src="script.js"></script>
+</body>
+</html>
