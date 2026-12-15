@@ -283,18 +283,110 @@
   });
 
   /* ------------------------------------------------------------------------
-     5. Signup Plan Pre-selection (?plan=starter|pro|studio) & Forms
+     5. Extended Signup Form (?plan=starter|pro|studio), Validation & Forms
      ------------------------------------------------------------------------ */
-  const planSelect = document.getElementById('signup-plan');
-  if (planSelect) {
-    const params = new URLSearchParams(window.location.search);
-    const plan = params.get('plan');
-    if (plan && ['starter', 'pro', 'studio'].includes(plan)) {
-      planSelect.value = plan;
+  const PLAN_LABELS = {
+    starter: { name: 'Starter', price: '€30 / maand' },
+    pro: { name: 'Pro', price: '€100 / maand' },
+    studio: { name: 'Studio', price: '€200 / maand' },
+  };
+
+  const signupForm = document.getElementById('signup-form');
+  if (signupForm) {
+    const planRadios = signupForm.querySelectorAll('input[name="plan"]');
+    const planCards = signupForm.querySelectorAll('.plan-radio-card');
+    const summaryPlanEl = document.getElementById('summary-plan-label');
+    const summaryPriceEl = document.getElementById('summary-plan-price');
+    const billingSelect = document.getElementById('signup-billing');
+    const businessFields = document.getElementById('business-fields');
+    const pwInput = document.getElementById('signup-password');
+    const pwConfirmInput = document.getElementById('signup-password-confirm');
+    const pwHint = document.getElementById('password-match-hint');
+    const errorBox = document.getElementById('signup-error');
+    const feedbackBox = signupForm.querySelector('.form-feedback');
+
+    function syncSelectedPlan(planKey) {
+      const key = PLAN_LABELS[planKey] ? planKey : 'pro';
+      planRadios.forEach((radio) => {
+        radio.checked = radio.value === key;
+      });
+      planCards.forEach((card) => {
+        const input = card.querySelector('input[name="plan"]');
+        card.classList.toggle('is-selected', Boolean(input && input.value === key));
+      });
+      if (summaryPlanEl) summaryPlanEl.textContent = `JD Studio 285 · ${PLAN_LABELS[key].name}`;
+      if (summaryPriceEl) summaryPriceEl.textContent = PLAN_LABELS[key].price;
     }
+
+    const params = new URLSearchParams(window.location.search);
+    const urlPlan = params.get('plan');
+    syncSelectedPlan(urlPlan || 'pro');
+
+    planRadios.forEach((radio) => {
+      radio.addEventListener('change', () => syncSelectedPlan(radio.value));
+    });
+
+    if (billingSelect && businessFields) {
+      const toggleBusiness = () => {
+        const isBusiness = billingSelect.value === 'business';
+        businessFields.classList.toggle('is-visible', isBusiness);
+      };
+      billingSelect.addEventListener('change', toggleBusiness);
+      toggleBusiness();
+    }
+
+    function checkPasswords() {
+      if (!pwInput || !pwConfirmInput || !pwHint) return true;
+      if (!pwConfirmInput.value) {
+        pwHint.textContent = 'Minimaal 8 tekens, gebruik bij voorkeur cijfers en hoofdletters.';
+        pwHint.className = 'password-hint';
+        return true;
+      }
+      if (pwInput.value === pwConfirmInput.value) {
+        pwHint.textContent = 'Wachtwoorden komen overeen.';
+        pwHint.className = 'password-hint is-ok';
+        return true;
+      }
+      pwHint.textContent = 'Wachtwoorden komen nog niet overeen.';
+      pwHint.className = 'password-hint is-err';
+      return false;
+    }
+
+    if (pwInput && pwConfirmInput) {
+      pwInput.addEventListener('input', checkPasswords);
+      pwConfirmInput.addEventListener('input', checkPasswords);
+    }
+
+    signupForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (errorBox) errorBox.classList.remove('is-visible');
+
+      if (!checkPasswords()) {
+        if (errorBox) {
+          errorBox.textContent = 'Controleer je wachtwoord: beide wachtwoordvelden moeten exact gelijk zijn.';
+          errorBox.classList.add('is-visible');
+        }
+        if (pwConfirmInput) pwConfirmInput.focus();
+        return;
+      }
+
+      const firstName = (document.getElementById('signup-firstname')?.value || '').trim();
+      const email = (document.getElementById('signup-email')?.value || '').trim();
+      const chosenRadio = signupForm.querySelector('input[name="plan"]:checked');
+      const planInfo = PLAN_LABELS[chosenRadio?.value || 'pro'] || PLAN_LABELS.pro;
+
+      if (feedbackBox) {
+        feedbackBox.innerHTML =
+          `Aanmelding ontvangen voor <strong>${firstName || 'je account'}</strong> (${email}) · ` +
+          `<strong>${planInfo.name} (${planInfo.price})</strong>. ` +
+          `Ga naar <a href="inloggen.html" style="color: var(--accent-teal); text-decoration: underline;">Inloggen</a> om met je account toegang te krijgen tot JD Studio 285.`;
+        feedbackBox.classList.add('is-visible');
+      }
+    });
   }
 
   document.querySelectorAll('.js-studio-form').forEach((form) => {
+    if (form.id === 'signup-form') return;
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       const feedback = form.querySelector('.form-feedback');
