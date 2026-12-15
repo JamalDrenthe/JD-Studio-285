@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Aanmelden — JD Studio 285</title>
-  <meta name="description" content="Maak een JD Studio 285 account aan, kies je abonnement (€30, €100 of €200 p/m) en synchroniseer je privépresets met de WebApp." />
+  <meta name="description" content="Maak een JD Studio 285 account aan, kies je abonnement (€30, €100 of €200 p/m) en synchroniseer je privépresets in de studio." />
   <meta name="theme-color" content="#0b0f17" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -27,13 +27,20 @@
         <a href="contact.html">Contact</a>
       </nav>
       <div class="header-actions">
-        <a id="nav-open-webapp" href="https://studio.jamaldrenthe.com/" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
-          <span>Open WebApp</span>
-          <svg class="btn-icon btn-icon-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-            <path d="M4.5 10h11m0 0-4.5-4.5M15.5 10 11 14.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
+        <a href="inloggen.html" class="btn btn-secondary btn-sm header-login-btn">
+          <span>Inloggen</span>
         </a>
-        <button type="button" id="hamburger-btn" class="hamburger-btn" aria-label="Open menu" aria-expanded="false" aria-controls="nav-drawer">
+        <a href="aanmelden.html" class="btn btn-primary btn-sm">
+          <span>Aanmelden</span>
+        </a>
+        <button
+          type="button"
+          id="hamburger-btn"
+          class="hamburger-btn"
+          aria-label="Open menu"
+          aria-expanded="false"
+          aria-controls="nav-drawer"
+        >
           <span class="hamburger-lines" aria-hidden="true"><span></span><span></span><span></span></span>
         </button>
       </div>
@@ -67,11 +74,11 @@
       <a href="aanmelden.html" class="is-current">Aanmelden</a>
     </nav>
     <div class="drawer-footer">
-      <a href="https://studio.jamaldrenthe.com/" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
-        <span>Open de WebApp</span>
-        <svg class="btn-icon btn-icon-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-          <path d="M4.5 10h11m0 0-4.5-4.5M15.5 10 11 14.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
+      <a href="aanmelden.html" class="btn btn-primary">
+        <span>Account aanmaken</span>
+      </a>
+      <a href="inloggen.html" class="btn btn-secondary">
+        <span>Inloggen</span>
       </a>
     </div>
   </aside>
@@ -84,12 +91,12 @@
             <p class="section-label mono">Account · Aanmelden</p>
             <h1 class="page-hero-title">Start vandaag met JD Studio 285</h1>
             <p class="page-hero-desc">
-              Maak een account aan om je eigen mix-presets en cloudprojecten te beheren, of start direct lokaal in de WebApp.
+              Toegang tot JD Studio 285 is exclusief voor leden met een account. Maak je account aan, kies je pakket en log direct in.
             </p>
             <ul class="feature-list">
               <li>
                 <h3>Privépresets in de cloud</h3>
-                <p>Bewaar je eigen Parametric EQ- en JD Legacy-instellingen en haal ze op elk apparaat direct op in de WebApp.</p>
+                <p>Bewaar je eigen Parametric EQ- en JD Legacy-instellingen en haal ze op elk apparaat direct op na het inloggen.</p>
               </li>
               <li>
                 <h3>Maandelijks flexibel</h3>
@@ -100,15 +107,43 @@
 
           <div class="auth-card">
             <h2>Account aanmaken</h2>
-            <p class="auth-card-sub">Je maakt op deze informatiepagina geen account aan en sluit hier geen abonnement af. Bekijk de beschikbare toegang in de Studio WebApp.</p>
+            <p class="auth-card-sub">Vul je gegevens in en kies je gewenste pakket.</p>
 
-            <a class="btn btn-primary btn-full" href="https://studio.jamaldrenthe.com/">Bekijk de Studio WebApp</a>
+            <form class="studio-form js-studio-form" id="signup-form">
+              <div class="form-group">
+                <label for="signup-name">Naam of artiestennaam</label>
+                <input id="signup-name" name="name" type="text" class="form-input" placeholder="Bijv. Jamal Drenthe" required />
+              </div>
 
-            <div class="form-divider mono">OF</div>
+              <div class="form-group">
+                <label for="signup-email">E-mailadres</label>
+                <input id="signup-email" name="email" type="email" class="form-input" placeholder="jij@studio.nl" required />
+              </div>
 
-            <a href="https://studio.jamaldrenthe.com/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-full">
-              <span>Verder met Google in de WebApp</span>
-            </a>
+              <div class="form-group">
+                <label for="signup-password">Wachtwoord</label>
+                <input id="signup-password" name="password" type="password" class="form-input" placeholder="Minimaal 8 tekens" minlength="8" required />
+              </div>
+
+              <div class="form-group">
+                <label for="signup-plan">Abonnement</label>
+                <select id="signup-plan" name="plan" class="form-select">
+                  <option value="starter">Starter — €30 / maand (Vocal Studio)</option>
+                  <option value="pro" selected>Pro — €100 / maand (Vocal Studio + Productie)</option>
+                  <option value="studio">Studio — €200 / maand (All-in Studio &amp; Support)</option>
+                </select>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-full">
+                <span>Account aanmaken</span>
+              </button>
+
+              <div class="form-feedback" role="status" aria-live="polite">
+                Aanmelding ontvangen! Ga naar
+                <a href="inloggen.html" style="color: var(--accent-teal); text-decoration: underline;">Inloggen</a>
+                om met je account toegang te krijgen tot JD Studio 285.
+              </div>
+            </form>
 
             <p class="auth-switch">
               Heb je al een account? <a href="inloggen.html">Inloggen</a>
@@ -129,7 +164,8 @@
         <a href="prijzen.html">Prijzen</a>
         <a href="faq.html">FAQ</a>
         <a href="contact.html">Contact</a>
-        <a href="https://studio.jamaldrenthe.com/" target="_blank" rel="noopener noreferrer">studio.jamaldrenthe.com ↗</a>
+        <a href="inloggen.html">Inloggen</a>
+        <a href="aanmelden.html">Aanmelden</a>
       </div>
     </div>
   </footer>

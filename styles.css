@@ -1638,6 +1638,10 @@ button {
 }
 
 @media (max-width: 600px) {
+  .header-login-btn {
+    display: none;
+  }
+
   .container {
     padding: 0 18px;
   }
