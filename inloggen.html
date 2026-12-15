@@ -4,13 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Inloggen — JD Studio 285</title>
-  <meta name="description" content="Log in bij JD Studio 285 met je account om de studio te openen en je privépresets en cloudprojecten op te halen." />
+  <meta name="description" content="Log in bij JD Studio 285 met je account en ga direct verder met je nieuwste track." />
   <meta name="theme-color" content="#0b0f17" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/png" href="assets/jdlogo-dark-transparent.png" />
-  <link rel="stylesheet" href="styles.css?v=2" />
+  <link rel="stylesheet" href="styles.css?v=3" />
 </head>
 <body>
   <header class="site-header">
@@ -27,20 +27,9 @@
         <a href="contact.html">Contact</a>
       </nav>
       <div class="header-actions">
-        <a href="inloggen.html" class="btn btn-secondary btn-sm header-login-btn">
-          <span>Inloggen</span>
-        </a>
-        <a href="aanmelden.html" class="btn btn-primary btn-sm">
-          <span>Aanmelden</span>
-        </a>
-        <button
-          type="button"
-          id="hamburger-btn"
-          class="hamburger-btn"
-          aria-label="Open menu"
-          aria-expanded="false"
-          aria-controls="nav-drawer"
-        >
+        <a href="inloggen.html" class="btn btn-secondary btn-sm header-login-btn"><span>Inloggen</span></a>
+        <a href="aanmelden.html" class="btn btn-primary btn-sm"><span>Aanmelden</span></a>
+        <button type="button" id="hamburger-btn" class="hamburger-btn" aria-label="Open menu" aria-expanded="false" aria-controls="nav-drawer">
           <span class="hamburger-lines" aria-hidden="true"><span></span><span></span><span></span></span>
         </button>
       </div>
@@ -63,8 +52,8 @@
       <a href="productie.html">Productie</a>
       <a href="prijzen.html">Prijzen</a>
     </nav>
-    <p class="drawer-group-label mono">Support</p>
-    <nav class="drawer-nav" aria-label="Support pagina's">
+    <p class="drawer-group-label mono">Info</p>
+    <nav class="drawer-nav" aria-label="Info pagina's">
       <a href="faq.html">FAQ</a>
       <a href="contact.html">Contact</a>
     </nav>
@@ -74,12 +63,8 @@
       <a href="aanmelden.html">Aanmelden</a>
     </nav>
     <div class="drawer-footer">
-      <a href="aanmelden.html" class="btn btn-primary">
-        <span>Account aanmaken</span>
-      </a>
-      <a href="inloggen.html" class="btn btn-secondary">
-        <span>Inloggen</span>
-      </a>
+      <a href="aanmelden.html" class="btn btn-primary"><span>Account aanmaken</span></a>
+      <a href="inloggen.html" class="btn btn-secondary"><span>Inloggen</span></a>
     </div>
   </aside>
 
@@ -87,21 +72,20 @@
     <section class="auth-section">
       <div class="container">
         <div class="auth-grid">
-          <!-- Studio Account Context (below card on mobile, left on desktop) -->
           <div>
-            <p class="section-label mono">Accountcentrum</p>
-            <h1 class="page-hero-title">Welkom terug in JD Studio 285</h1>
+            <p class="section-label mono">Leden · JD Studio 285</p>
+            <h1 class="page-hero-title">Welkom terug. Tijd om te creëren.</h1>
             <p class="page-hero-desc">
-              Alleen gebruikers met een actief JD Studio 285 account hebben toegang tot de studio. Log in om je projecten, sessies en privépresets direct te laden.
+              Alleen leden met een actief account hebben toegang tot JD Studio 285. Log in en ga direct verder met jouw tracks en eigen sound.
             </p>
             <ul class="feature-list">
               <li>
-                <h3>Persoonlijke studio-omgeving</h3>
-                <p>Ga direct verder waar je gebleven bent in Vocal Studio of de 18-sporen Production Workspace.</p>
+                <h3>Direct terug in je sessie</h3>
+                <p>Ga meteen verder in Vocal Studio of Productie, precies waar je gebleven bent.</p>
               </li>
               <li>
-                <h3>Gesynchroniseerde presets &amp; .s285</h3>
-                <p>Jouw Parametric EQ-, compressor- en JD Legacy-instellingen staan na inloggen meteen voor je klaar.</p>
+                <h3>Jouw eigen sound altijd klaar</h3>
+                <p>Al je opgeslagen vibes, presets en projecten staan direct voor je klaar.</p>
               </li>
             </ul>
           </div>
@@ -110,7 +94,7 @@
           <div class="auth-card login-card-primary">
             <span class="login-badge mono">
               <span class="spec-dot" aria-hidden="true"></span>
-              Alleen met actief account
+              Alleen voor leden
             </span>
             <h2>Inloggen</h2>
             <p class="auth-card-sub">Log in met je e-mailadres en wachtwoord.</p>
@@ -174,7 +158,7 @@
               </button>
 
               <div class="form-feedback" role="status" aria-live="polite">
-                Ingelogd! Ga direct door naar je persoonlijke studio-omgeving op
+                Ingelogd! Ga direct door naar jouw studio op
                 <a href="https://studio.jamaldrenthe.com/" target="_blank" rel="noopener noreferrer" style="color: var(--accent-teal); text-decoration: underline;">studio.jamaldrenthe.com</a>.
               </div>
             </form>
@@ -197,7 +181,7 @@
             </div>
 
             <p class="auth-switch">
-              Nog geen account? <a href="aanmelden.html">Aanmelden</a>
+              Nog geen lid? <a href="aanmelden.html">Aanmelden</a>
             </p>
           </div>
         </div>
@@ -220,6 +204,6 @@
       </div>
     </div>
   </footer>
-  <script src="script.js?v=2"></script>
+  <script src="script.js?v=3"></script>
 </body>
 </html>
