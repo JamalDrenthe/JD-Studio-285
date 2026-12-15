@@ -1,8 +1,8 @@
 /* ==========================================================================
-   JD Studio 285 — Shared Site Interactions
+   Studio 285 — Shared Site Interactions
    - Standard Hamburger Menu & Slide-over Drawer
    - Interactive Parametric EQ Mix Preset Preview
-   - JD Legacy 10-slot Rack Toggles
+   - Studio 285 10-slot Rack Toggles
    - Hero Vocal Studio / Production Screenshot Switcher
    - Signup Plan Pre-selection & Form Feedback
    ========================================================================== */
@@ -150,14 +150,14 @@
       ],
     },
     jdLegacy: {
-      name: 'JD Signature',
+      name: 'Studio 285 Signature',
       lowCut: 'Vol',
       body: 'Heavy',
       presence: 'Krachtig',
       air: 'Glans',
       room: 'Studio',
       delay: 'Vibe',
-      note: 'De herkenbare JD Studio 285 signatuur: vol, krachtig en direct klaar voor release.',
+      note: 'De herkenbare Studio 285 signatuur: vol, krachtig en direct klaar voor release.',
       points: [
         [0, 140],
         [50, 92],
@@ -236,7 +236,7 @@
   document.querySelectorAll('.eq-console').forEach(initEqConsole);
 
   /* ------------------------------------------------------------------------
-     3. Interactive JD Legacy 10-slot Rack Toggles
+     3. Interactive Studio 285 10-slot Rack Toggles
      ------------------------------------------------------------------------ */
   document.querySelectorAll('.panel-card').forEach((card) => {
     const slots = card.querySelectorAll('.legacy-slot');
@@ -314,7 +314,7 @@
         const input = card.querySelector('input[name="plan"]');
         card.classList.toggle('is-selected', Boolean(input && input.value === key));
       });
-      if (summaryPlanEl) summaryPlanEl.textContent = `JD Studio 285 · ${PLAN_LABELS[key].name}`;
+      if (summaryPlanEl) summaryPlanEl.textContent = `Studio 285 · ${PLAN_LABELS[key].name}`;
       if (summaryPriceEl) summaryPriceEl.textContent = PLAN_LABELS[key].price;
     }
 
@@ -379,7 +379,7 @@
         feedbackBox.innerHTML =
           `Aanmelding ontvangen voor <strong>${firstName || 'je account'}</strong> (${email}) · ` +
           `<strong>${planInfo.name} (${planInfo.price})</strong>. ` +
-          `Ga naar <a href="inloggen.html" style="color: var(--accent-teal); text-decoration: underline;">Inloggen</a> om met je account toegang te krijgen tot JD Studio 285.`;
+          `Ga naar <a href="inloggen.html" style="color: var(--accent-teal); text-decoration: underline;">Inloggen</a> om met je account toegang te krijgen tot Studio 285.`;
         feedbackBox.classList.add('is-visible');
       }
     });
