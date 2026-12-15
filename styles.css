@@ -1792,6 +1792,56 @@ button {
   display: block;
 }
 
+.username-field-wrap {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.username-field-wrap .form-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.username-check-btn {
+  padding: 0 14px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(180deg, #1b2436 0%, #141b29 100%);
+  border: 1px solid var(--border-strong);
+  color: var(--text-primary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: border-color var(--transition), color var(--transition);
+}
+
+.username-check-btn:hover {
+  border-color: var(--accent-teal);
+  color: var(--accent-teal);
+}
+
+.username-status {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.username-status.is-checking {
+  color: var(--text-secondary);
+}
+
+.username-status.is-available {
+  color: var(--accent-teal);
+  font-weight: 600;
+}
+
+.username-status.is-taken,
+.username-status.is-invalid,
+.username-status.is-error {
+  color: #fb7185;
+  font-weight: 600;
+}
+
 /* ==========================================================================
    FAQ Accordions
    ========================================================================== */

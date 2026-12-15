@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/png" href="assets/jdlogo-dark-transparent.png" />
-  <link rel="stylesheet" href="styles.css?v=3" />
+  <link rel="stylesheet" href="styles.css?v=4" />
 </head>
 <body>
   <header class="site-header">
@@ -106,7 +106,31 @@
             <form class="studio-form js-studio-form" id="signup-form">
               <!-- 1. Persoonlijke gegevens & Account -->
               <fieldset class="form-fieldset">
-                <legend class="form-legend mono">01 · Jouw gegevens</legend>
+                <legend class="form-legend mono">01 · Jouw gegevens &amp; inlognaam</legend>
+
+                <div class="form-group">
+                  <label for="signup-username">Gebruikersnaam * <span style="font-weight: 400; color: var(--text-muted);">(hiermee log je in)</span></label>
+                  <div class="username-field-wrap">
+                    <input
+                      id="signup-username"
+                      name="username"
+                      type="text"
+                      class="form-input"
+                      placeholder="bijv. jamal285"
+                      autocomplete="username"
+                      minlength="3"
+                      maxlength="24"
+                      pattern="[a-zA-Z0-9._-]{3,24}"
+                      required
+                    />
+                    <button type="button" id="check-username-btn" class="username-check-btn">
+                      Controleer
+                    </button>
+                  </div>
+                  <span id="username-status" class="username-status" aria-live="polite">
+                    Kies een unieke gebruikersnaam (3–24 tekens) — hiermee log je straks in.
+                  </span>
+                </div>
 
                 <div class="form-row-2">
                   <div class="form-group">
@@ -337,6 +361,7 @@
       </div>
     </div>
   </footer>
-  <script src="script.js?v=3"></script>
+  <script src="script.js?v=4"></script>
+  <script type="module" src="firebase-auth.js?v=4"></script>
 </body>
 </html>

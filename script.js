@@ -356,37 +356,10 @@
       pwInput.addEventListener('input', checkPasswords);
       pwConfirmInput.addEventListener('input', checkPasswords);
     }
-
-    signupForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      if (errorBox) errorBox.classList.remove('is-visible');
-
-      if (!checkPasswords()) {
-        if (errorBox) {
-          errorBox.textContent = 'Controleer je wachtwoord: beide wachtwoordvelden moeten exact gelijk zijn.';
-          errorBox.classList.add('is-visible');
-        }
-        if (pwConfirmInput) pwConfirmInput.focus();
-        return;
-      }
-
-      const firstName = (document.getElementById('signup-firstname')?.value || '').trim();
-      const email = (document.getElementById('signup-email')?.value || '').trim();
-      const chosenRadio = signupForm.querySelector('input[name="plan"]:checked');
-      const planInfo = PLAN_LABELS[chosenRadio?.value || 'pro'] || PLAN_LABELS.pro;
-
-      if (feedbackBox) {
-        feedbackBox.innerHTML =
-          `Aanmelding ontvangen voor <strong>${firstName || 'je account'}</strong> (${email}) · ` +
-          `<strong>${planInfo.name} (${planInfo.price})</strong>. ` +
-          `Ga naar <a href="inloggen.html" style="color: var(--accent-teal); text-decoration: underline;">Inloggen</a> om met je account toegang te krijgen tot Studio 285.`;
-        feedbackBox.classList.add('is-visible');
-      }
-    });
   }
 
   document.querySelectorAll('.js-studio-form').forEach((form) => {
-    if (form.id === 'signup-form') return;
+    if (['signup-form', 'login-form', 'reset-form'].includes(form.id)) return;
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       const feedback = form.querySelector('.form-feedback');
