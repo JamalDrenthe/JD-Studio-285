@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/png" href="assets/jdlogo-dark-transparent.png" />
-  <link rel="stylesheet" href="styles.css?v=3" />
+  <link rel="stylesheet" href="styles.css?v=4" />
 </head>
 <body>
   <header class="site-header">
@@ -97,18 +97,18 @@
               Alleen voor leden
             </span>
             <h2>Inloggen</h2>
-            <p class="auth-card-sub">Log in met je e-mailadres en wachtwoord.</p>
+            <p class="auth-card-sub">Log in met je gebruikersnaam en wachtwoord. Je wordt daarna automatisch doorgestuurd naar Studio 285.</p>
 
             <form class="studio-form js-studio-form" id="login-form">
               <div class="form-group">
-                <label for="login-email">E-mailadres</label>
+                <label for="login-username">Gebruikersnaam</label>
                 <input
-                  id="login-email"
-                  name="email"
-                  type="email"
+                  id="login-username"
+                  name="username"
+                  type="text"
                   class="form-input"
-                  placeholder="jij@studio.nl"
-                  autocomplete="email"
+                  placeholder="bijv. jamal285"
+                  autocomplete="username"
                   required
                 />
               </div>
@@ -153,29 +153,28 @@
                 </button>
               </div>
 
-              <button type="submit" class="btn btn-primary btn-lg btn-full">
+              <div id="login-error" class="form-error" role="alert"></div>
+
+              <button type="submit" id="login-submit" class="btn btn-primary btn-lg btn-full">
                 <span>Inloggen</span>
               </button>
 
-              <div class="form-feedback" role="status" aria-live="polite">
-                Ingelogd! Ga direct door naar jouw studio op
-                <a href="https://studio.jamaldrenthe.com/" target="_blank" rel="noopener noreferrer" style="color: var(--accent-teal); text-decoration: underline;">studio.jamaldrenthe.com</a>.
-              </div>
+              <div class="form-feedback" role="status" aria-live="polite"></div>
             </form>
 
             <!-- Inline Password Reset Panel -->
             <div id="reset-panel" class="reset-panel" aria-hidden="true">
-              <p>Vul je e-mailadres in om een herstellink voor je wachtwoord aan te vragen.</p>
+              <p>Vul je gebruikersnaam of e-mailadres in om een herstellink aan te vragen.</p>
               <form class="studio-form js-studio-form" id="reset-form">
                 <div class="form-group">
-                  <label for="reset-email">E-mailadres</label>
-                  <input id="reset-email" name="resetEmail" type="email" class="form-input" placeholder="jij@studio.nl" required />
+                  <label for="reset-email">Gebruikersnaam of e-mailadres</label>
+                  <input id="reset-email" name="resetEmail" type="text" class="form-input" placeholder="bijv. jamal285" required />
                 </div>
                 <button type="submit" class="btn btn-secondary btn-sm btn-full">
                   <span>Herstellink aanvragen</span>
                 </button>
                 <div class="form-feedback" role="status" aria-live="polite">
-                  Als dit e-mailadres bekend is, ontvang je binnen enkele minuten een herstellink.
+                  Als dit account bekend is, ontvang je binnen enkele minuten een herstellink.
                 </div>
               </form>
             </div>
@@ -204,6 +203,7 @@
       </div>
     </div>
   </footer>
-  <script src="script.js?v=3"></script>
+  <script src="script.js?v=4"></script>
+  <script type="module" src="firebase-auth.js?v=4"></script>
 </body>
 </html>
