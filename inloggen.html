@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/png" href="assets/jdlogo-dark-transparent.png" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=2" />
 </head>
 <body>
   <header class="site-header">
@@ -87,35 +87,89 @@
     <section class="auth-section">
       <div class="container">
         <div class="auth-grid">
+          <!-- Studio Account Context (below card on mobile, left on desktop) -->
           <div>
             <p class="section-label mono">Accountcentrum</p>
             <h1 class="page-hero-title">Welkom terug in JD Studio 285</h1>
             <p class="page-hero-desc">
-              Alleen gebruikers met een actief JD Studio 285 account hebben toegang tot de studio. Log in om je projecten en privépresets te laden.
+              Alleen gebruikers met een actief JD Studio 285 account hebben toegang tot de studio. Log in om je projecten, sessies en privépresets direct te laden.
             </p>
-            <div class="page-hero-actions">
-              <a href="aanmelden.html" class="btn btn-secondary">
-                <span>Nog geen account? Aanmelden</span>
-              </a>
-            </div>
+            <ul class="feature-list">
+              <li>
+                <h3>Persoonlijke studio-omgeving</h3>
+                <p>Ga direct verder waar je gebleven bent in Vocal Studio of de 18-sporen Production Workspace.</p>
+              </li>
+              <li>
+                <h3>Gesynchroniseerde presets &amp; .s285</h3>
+                <p>Jouw Parametric EQ-, compressor- en JD Legacy-instellingen staan na inloggen meteen voor je klaar.</p>
+              </li>
+            </ul>
           </div>
 
-          <div class="auth-card">
+          <!-- Primary Login Card (first above-the-fold on mobile) -->
+          <div class="auth-card login-card-primary">
+            <span class="login-badge mono">
+              <span class="spec-dot" aria-hidden="true"></span>
+              Alleen met actief account
+            </span>
             <h2>Inloggen</h2>
             <p class="auth-card-sub">Log in met je e-mailadres en wachtwoord.</p>
 
             <form class="studio-form js-studio-form" id="login-form">
               <div class="form-group">
                 <label for="login-email">E-mailadres</label>
-                <input id="login-email" name="email" type="email" class="form-input" placeholder="jij@studio.nl" required />
+                <input
+                  id="login-email"
+                  name="email"
+                  type="email"
+                  class="form-input"
+                  placeholder="jij@studio.nl"
+                  autocomplete="email"
+                  required
+                />
               </div>
 
               <div class="form-group">
                 <label for="login-password">Wachtwoord</label>
-                <input id="login-password" name="password" type="password" class="form-input" placeholder="Je wachtwoord" required />
+                <div class="password-field-wrap">
+                  <input
+                    id="login-password"
+                    name="password"
+                    type="password"
+                    class="form-input"
+                    placeholder="Je wachtwoord"
+                    autocomplete="current-password"
+                    required
+                  />
+                  <button
+                    type="button"
+                    id="toggle-login-password"
+                    class="password-toggle-btn mono"
+                    aria-label="Toon wachtwoord"
+                    aria-pressed="false"
+                  >
+                    Toon
+                  </button>
+                </div>
               </div>
 
-              <button type="submit" class="btn btn-primary btn-full">
+              <div class="login-options-row">
+                <label class="consent-row" style="align-items: center;">
+                  <input id="login-remember" type="checkbox" checked style="margin-top: 0;" />
+                  <span>Ingelogd blijven</span>
+                </label>
+                <button
+                  type="button"
+                  id="forgot-password-btn"
+                  class="forgot-btn"
+                  aria-expanded="false"
+                  aria-controls="reset-panel"
+                >
+                  Wachtwoord vergeten?
+                </button>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-lg btn-full">
                 <span>Inloggen</span>
               </button>
 
@@ -124,6 +178,23 @@
                 <a href="https://studio.jamaldrenthe.com/" target="_blank" rel="noopener noreferrer" style="color: var(--accent-teal); text-decoration: underline;">studio.jamaldrenthe.com</a>.
               </div>
             </form>
+
+            <!-- Inline Password Reset Panel -->
+            <div id="reset-panel" class="reset-panel" aria-hidden="true">
+              <p>Vul je e-mailadres in om een herstellink voor je wachtwoord aan te vragen.</p>
+              <form class="studio-form js-studio-form" id="reset-form">
+                <div class="form-group">
+                  <label for="reset-email">E-mailadres</label>
+                  <input id="reset-email" name="resetEmail" type="email" class="form-input" placeholder="jij@studio.nl" required />
+                </div>
+                <button type="submit" class="btn btn-secondary btn-sm btn-full">
+                  <span>Herstellink aanvragen</span>
+                </button>
+                <div class="form-feedback" role="status" aria-live="polite">
+                  Als dit e-mailadres bekend is, ontvang je binnen enkele minuten een herstellink.
+                </div>
+              </form>
+            </div>
 
             <p class="auth-switch">
               Nog geen account? <a href="aanmelden.html">Aanmelden</a>
@@ -149,6 +220,6 @@
       </div>
     </div>
   </footer>
-  <script src="script.js"></script>
+  <script src="script.js?v=2"></script>
 </body>
 </html>
