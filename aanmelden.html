@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Aanmelden — JD Studio 285</title>
-  <meta name="description" content="Maak een JD Studio 285 account aan, kies je abonnement (€30, €100 of €200 p/m) en synchroniseer je privépresets in de studio." />
+  <meta name="description" content="Maak een JD Studio 285 account aan, kies je abonnement (€30, €100 of €200 p/m) en stel je studio-voorkeuren in." />
   <meta name="theme-color" content="#0b0f17" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -86,63 +86,242 @@
   <main>
     <section class="auth-section">
       <div class="container">
-        <div class="auth-grid">
-          <div>
-            <p class="section-label mono">Account · Aanmelden</p>
-            <h1 class="page-hero-title">Start vandaag met JD Studio 285</h1>
-            <p class="page-hero-desc">
-              Toegang tot JD Studio 285 is exclusief voor leden met een account. Maak je account aan, kies je pakket en log direct in.
-            </p>
+        <div class="signup-layout">
+          <!-- Left Sticky Sidebar -->
+          <div class="signup-sidebar">
+            <div>
+              <p class="section-label mono">Account · Aanmelden</p>
+              <h1 class="page-hero-title">Start vandaag met JD Studio 285</h1>
+              <p class="page-hero-desc">
+                Toegang tot JD Studio 285 is exclusief voor leden met een account. Vul je gegevens en studio-voorkeuren in zodat we je omgeving direct goed kunnen klaarzetten.
+              </p>
+            </div>
+
             <ul class="feature-list">
               <li>
-                <h3>Privépresets in de cloud</h3>
-                <p>Bewaar je eigen Parametric EQ- en JD Legacy-instellingen en haal ze op elk apparaat direct op na het inloggen.</p>
+                <h3>Persoonlijke studio-toegang</h3>
+                <p>Na het aanmaken en inloggen open je direct jouw Vocal Studio en (vanaf Pro) de volledige Production Workspace.</p>
               </li>
               <li>
-                <h3>Maandelijks flexibel</h3>
-                <p>Wissel eenvoudig tussen Starter (€30 p/m), Pro (€100 p/m) en Studio (€200 p/m) wanneer je workflow groeit.</p>
+                <h3>Privépresets &amp; .s285 cloud-opslag</h3>
+                <p>Bewaar je eigen Parametric EQ-, compressor- en JD Legacy-instellingen veilig gekoppeld aan je eigen account.</p>
+              </li>
+              <li>
+                <h3>Flexibel per maand opzegbaar</h3>
+                <p>Wissel eenvoudig tussen Starter (€30 p/m), Pro (€100 p/m) en Studio (€200 p/m) zonder langdurige verplichtingen.</p>
               </li>
             </ul>
           </div>
 
+          <!-- Right Comprehensive Form -->
           <div class="auth-card">
-            <h2>Account aanmaken</h2>
-            <p class="auth-card-sub">Vul je gegevens in en kies je gewenste pakket.</p>
+            <h2>Uitgebreid aanmeldformulier</h2>
+            <p class="auth-card-sub">Velden met een * zijn verplicht.</p>
 
             <form class="studio-form js-studio-form" id="signup-form">
-              <div class="form-group">
-                <label for="signup-name">Naam of artiestennaam</label>
-                <input id="signup-name" name="name" type="text" class="form-input" placeholder="Bijv. Jamal Drenthe" required />
-              </div>
+              <!-- 1. Persoonlijke gegevens & Account -->
+              <fieldset class="form-fieldset">
+                <legend class="form-legend mono">01 · Persoonlijke gegevens &amp; Account</legend>
 
-              <div class="form-group">
-                <label for="signup-email">E-mailadres</label>
-                <input id="signup-email" name="email" type="email" class="form-input" placeholder="jij@studio.nl" required />
-              </div>
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="signup-firstname">Voornaam *</label>
+                    <input id="signup-firstname" name="firstName" type="text" class="form-input" placeholder="Bijv. Jamal" autocomplete="given-name" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="signup-lastname">Achternaam *</label>
+                    <input id="signup-lastname" name="lastName" type="text" class="form-input" placeholder="Bijv. Drenthe" autocomplete="family-name" required />
+                  </div>
+                </div>
 
-              <div class="form-group">
-                <label for="signup-password">Wachtwoord</label>
-                <input id="signup-password" name="password" type="password" class="form-input" placeholder="Minimaal 8 tekens" minlength="8" required />
-              </div>
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="signup-artist">Artiestennaam of studionaam</label>
+                    <input id="signup-artist" name="artistName" type="text" class="form-input" placeholder="Bijv. Studio 285" />
+                  </div>
+                  <div class="form-group">
+                    <label for="signup-phone">Telefoonnummer</label>
+                    <input id="signup-phone" name="phone" type="tel" class="form-input" placeholder="+31 6 12345678" autocomplete="tel" />
+                  </div>
+                </div>
 
-              <div class="form-group">
-                <label for="signup-plan">Abonnement</label>
-                <select id="signup-plan" name="plan" class="form-select">
-                  <option value="starter">Starter — €30 / maand (Vocal Studio)</option>
-                  <option value="pro" selected>Pro — €100 / maand (Vocal Studio + Productie)</option>
-                  <option value="studio">Studio — €200 / maand (All-in Studio &amp; Support)</option>
-                </select>
-              </div>
+                <div class="form-group">
+                  <label for="signup-email">E-mailadres *</label>
+                  <input id="signup-email" name="email" type="email" class="form-input" placeholder="jij@studio.nl" autocomplete="email" required />
+                </div>
 
-              <button type="submit" class="btn btn-primary btn-full">
-                <span>Account aanmaken</span>
-              </button>
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="signup-password">Wachtwoord *</label>
+                    <input id="signup-password" name="password" type="password" class="form-input" placeholder="Minimaal 8 tekens" minlength="8" autocomplete="new-password" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="signup-password-confirm">Bevestig wachtwoord *</label>
+                    <input id="signup-password-confirm" name="passwordConfirm" type="password" class="form-input" placeholder="Herhaal wachtwoord" minlength="8" autocomplete="new-password" required />
+                  </div>
+                </div>
+                <span id="password-match-hint" class="password-hint">Minimaal 8 tekens, gebruik bij voorkeur cijfers en hoofdletters.</span>
+              </fieldset>
 
-              <div class="form-feedback" role="status" aria-live="polite">
-                Aanmelding ontvangen! Ga naar
-                <a href="inloggen.html" style="color: var(--accent-teal); text-decoration: underline;">Inloggen</a>
-                om met je account toegang te krijgen tot JD Studio 285.
-              </div>
+              <!-- 2. Abonnement & Gebruik -->
+              <fieldset class="form-fieldset">
+                <legend class="form-legend mono">02 · Abonnement &amp; Facturatie</legend>
+
+                <div class="form-group">
+                  <label>Kies je abonnement *</label>
+                  <div class="plan-radio-grid" role="radiogroup" aria-label="Abonnementskeuze">
+                    <label class="plan-radio-card" for="plan-starter">
+                      <input id="plan-starter" type="radio" name="plan" value="starter" />
+                      <span class="plan-radio-name">Starter</span>
+                      <span class="plan-radio-price mono">€30 / mnd</span>
+                      <span class="plan-radio-sub">Vocal Studio</span>
+                    </label>
+
+                    <label class="plan-radio-card is-selected" for="plan-pro">
+                      <input id="plan-pro" type="radio" name="plan" value="pro" checked />
+                      <span class="plan-radio-name">Pro</span>
+                      <span class="plan-radio-price mono">€100 / mnd</span>
+                      <span class="plan-radio-sub">Vocal + Productie</span>
+                    </label>
+
+                    <label class="plan-radio-card" for="plan-studio">
+                      <input id="plan-studio" type="radio" name="plan" value="studio" />
+                      <span class="plan-radio-name">Studio</span>
+                      <span class="plan-radio-price mono">€200 / mnd</span>
+                      <span class="plan-radio-sub">All-in &amp; Support</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="signup-billing">Type account *</label>
+                    <select id="signup-billing" name="billingType" class="form-select">
+                      <option value="personal">Particulier / Zelfstandig artiest</option>
+                      <option value="business">Zakelijk (met bedrijfsfactuur &amp; BTW)</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="signup-country">Land *</label>
+                    <select id="signup-country" name="country" class="form-select">
+                      <option value="NL" selected>Nederland</option>
+                      <option value="BE">België</option>
+                      <option value="DE">Duitsland</option>
+                      <option value="OTHER">Anders</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div id="business-fields" class="business-fields">
+                  <div class="form-row-2">
+                    <div class="form-group">
+                      <label for="signup-company">Bedrijfsnaam / Label</label>
+                      <input id="signup-company" name="company" type="text" class="form-input" placeholder="Bijv. JD Music B.V." />
+                    </div>
+                    <div class="form-group">
+                      <label for="signup-vat">BTW-nummer</label>
+                      <input id="signup-vat" name="vat" type="text" class="form-input" placeholder="NL000000000B01" />
+                    </div>
+                  </div>
+                </div>
+              </fieldset>
+
+              <!-- 3. Studio-setup & Voorkeuren -->
+              <fieldset class="form-fieldset">
+                <legend class="form-legend mono">03 · Studio-setup &amp; Voorkeuren</legend>
+
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="signup-role">Hoofdrol *</label>
+                    <select id="signup-role" name="role" class="form-select">
+                      <option value="vocalist">Vocalist / Artiest</option>
+                      <option value="producer">Producer / Beatmaker</option>
+                      <option value="engineer">Mixing / Mastering Engineer</option>
+                      <option value="studio">Studio-eigenaar / Label</option>
+                      <option value="songwriter">Songwriter</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="signup-experience">Ervaring met DAW’s</label>
+                    <select id="signup-experience" name="experience" class="form-select">
+                      <option value="beginner">Beginner</option>
+                      <option value="intermediate" selected>Gevorderd</option>
+                      <option value="pro">Professioneel</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label>Waar ga je JD Studio 285 vooral voor gebruiken?</label>
+                  <div class="checkbox-grid">
+                    <label class="checkbox-pill">
+                      <input type="checkbox" name="focus" value="vocal" checked />
+                      <span>Vocal Studio (opname &amp; mix)</span>
+                    </label>
+                    <label class="checkbox-pill">
+                      <input type="checkbox" name="focus" value="production" />
+                      <span>Productie (18-sporen Playlist)</span>
+                    </label>
+                    <label class="checkbox-pill">
+                      <input type="checkbox" name="focus" value="legacy" />
+                      <span>JD Legacy Rack &amp; presets</span>
+                    </label>
+                    <label class="checkbox-pill">
+                      <input type="checkbox" name="focus" value="stems" />
+                      <span>Cloud-sessies &amp; WAV stems</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="signup-os">Besturingssysteem &amp; browser</label>
+                    <select id="signup-os" name="platform" class="form-select">
+                      <option value="macos-chrome">macOS · Chrome / Edge</option>
+                      <option value="macos-safari">macOS · Safari</option>
+                      <option value="windows-chrome">Windows · Chrome / Edge</option>
+                      <option value="linux">Linux · Chrome / Firefox</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="signup-gear">Microfoon / audio-interface</label>
+                    <input id="signup-gear" name="gear" type="text" class="form-input" placeholder="Bijv. Focusrite Scarlett + SM7B" />
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="signup-notes">Extra wensen of vragen (optioneel)</label>
+                  <textarea id="signup-notes" name="notes" class="form-textarea" placeholder="Bijv. team-onboarding, specifieke preset-wensen of studio-vragen..."></textarea>
+                </div>
+              </fieldset>
+
+              <!-- 4. Akkoord & Verzenden -->
+              <fieldset class="form-fieldset">
+                <legend class="form-legend mono">04 · Overzicht &amp; Bevestigen</legend>
+
+                <div class="signup-summary-bar mono">
+                  <span id="summary-plan-label">JD Studio 285 · Pro</span>
+                  <strong id="summary-plan-price">€100 / maand</strong>
+                </div>
+
+                <label class="consent-row">
+                  <input id="signup-terms" type="checkbox" required />
+                  <span>Ik ga akkoord met de gebruiksvoorwaarden en privacyverklaring van JD Studio 285. *</span>
+                </label>
+
+                <label class="consent-row">
+                  <input id="signup-updates" type="checkbox" checked />
+                  <span>Houd mij op de hoogte van nieuwe DSP-modules, mix-presets en studio-updates.</span>
+                </label>
+
+                <div id="signup-error" class="form-error" role="alert"></div>
+
+                <button type="submit" id="signup-submit" class="btn btn-primary btn-lg btn-full">
+                  <span>Account aanmaken &amp; aanvraag voltooien</span>
+                </button>
+
+                <div class="form-feedback" role="status" aria-live="polite"></div>
+              </fieldset>
             </form>
 
             <p class="auth-switch">
