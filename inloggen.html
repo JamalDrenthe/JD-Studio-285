@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Inloggen — JD Studio 285</title>
-  <meta name="description" content="Log in bij JD Studio 285 om je privépresets en cloudprojecten op te halen, of werk direct lokaal in de WebApp." />
+  <meta name="description" content="Log in bij JD Studio 285 met je account om de studio te openen en je privépresets en cloudprojecten op te halen." />
   <meta name="theme-color" content="#0b0f17" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -27,13 +27,20 @@
         <a href="contact.html">Contact</a>
       </nav>
       <div class="header-actions">
-        <a id="nav-open-webapp" href="https://studio.jamaldrenthe.com/" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
-          <span>Open WebApp</span>
-          <svg class="btn-icon btn-icon-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-            <path d="M4.5 10h11m0 0-4.5-4.5M15.5 10 11 14.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
+        <a href="inloggen.html" class="btn btn-secondary btn-sm header-login-btn">
+          <span>Inloggen</span>
         </a>
-        <button type="button" id="hamburger-btn" class="hamburger-btn" aria-label="Open menu" aria-expanded="false" aria-controls="nav-drawer">
+        <a href="aanmelden.html" class="btn btn-primary btn-sm">
+          <span>Aanmelden</span>
+        </a>
+        <button
+          type="button"
+          id="hamburger-btn"
+          class="hamburger-btn"
+          aria-label="Open menu"
+          aria-expanded="false"
+          aria-controls="nav-drawer"
+        >
           <span class="hamburger-lines" aria-hidden="true"><span></span><span></span><span></span></span>
         </button>
       </div>
@@ -67,11 +74,11 @@
       <a href="aanmelden.html">Aanmelden</a>
     </nav>
     <div class="drawer-footer">
-      <a href="https://studio.jamaldrenthe.com/" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
-        <span>Open de WebApp</span>
-        <svg class="btn-icon btn-icon-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-          <path d="M4.5 10h11m0 0-4.5-4.5M15.5 10 11 14.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
+      <a href="aanmelden.html" class="btn btn-primary">
+        <span>Account aanmaken</span>
+      </a>
+      <a href="inloggen.html" class="btn btn-secondary">
+        <span>Inloggen</span>
       </a>
     </div>
   </aside>
@@ -84,18 +91,18 @@
             <p class="section-label mono">Accountcentrum</p>
             <h1 class="page-hero-title">Welkom terug in JD Studio 285</h1>
             <p class="page-hero-desc">
-              Log in om je privépresets en opgeslagen sessies op te halen. Zonder account kun je altijd lokaal blijven werken in de WebApp.
+              Alleen gebruikers met een actief JD Studio 285 account hebben toegang tot de studio. Log in om je projecten en privépresets te laden.
             </p>
             <div class="page-hero-actions">
-              <a href="https://studio.jamaldrenthe.com/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
-                <span>Direct lokaal openen in WebApp</span>
+              <a href="aanmelden.html" class="btn btn-secondary">
+                <span>Nog geen account? Aanmelden</span>
               </a>
             </div>
           </div>
 
           <div class="auth-card">
             <h2>Inloggen</h2>
-            <p class="auth-card-sub">Gebruik je e-mailadres en wachtwoord of log direct in via Google.</p>
+            <p class="auth-card-sub">Log in met je e-mailadres en wachtwoord.</p>
 
             <form class="studio-form js-studio-form" id="login-form">
               <div class="form-group">
@@ -113,17 +120,10 @@
               </button>
 
               <div class="form-feedback" role="status" aria-live="polite">
-                Je wordt doorgestuurd naar je sessie — open direct
-                <a href="https://studio.jamaldrenthe.com/" target="_blank" rel="noopener noreferrer" style="color: var(--accent-teal); text-decoration: underline;">studio.jamaldrenthe.com</a>
-                om in te loggen via het Accountcentrum.
+                Ingelogd! Ga direct door naar je persoonlijke studio-omgeving op
+                <a href="https://studio.jamaldrenthe.com/" target="_blank" rel="noopener noreferrer" style="color: var(--accent-teal); text-decoration: underline;">studio.jamaldrenthe.com</a>.
               </div>
             </form>
-
-            <div class="form-divider mono">OF</div>
-
-            <a href="https://studio.jamaldrenthe.com/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-full">
-              <span>Inloggen met Google in de WebApp</span>
-            </a>
 
             <p class="auth-switch">
               Nog geen account? <a href="aanmelden.html">Aanmelden</a>
@@ -144,7 +144,8 @@
         <a href="prijzen.html">Prijzen</a>
         <a href="faq.html">FAQ</a>
         <a href="contact.html">Contact</a>
-        <a href="https://studio.jamaldrenthe.com/" target="_blank" rel="noopener noreferrer">studio.jamaldrenthe.com ↗</a>
+        <a href="inloggen.html">Inloggen</a>
+        <a href="aanmelden.html">Aanmelden</a>
       </div>
     </div>
   </footer>

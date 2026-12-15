@@ -52,17 +52,11 @@
       </nav>
 
       <div class="header-actions">
-        <a
-          id="nav-open-webapp"
-          href="https://studio.jamaldrenthe.com/"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="btn btn-primary btn-sm"
-        >
-          <span>Open WebApp</span>
-          <svg class="btn-icon btn-icon-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-            <path d="M4.5 10h11m0 0-4.5-4.5M15.5 10 11 14.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
+        <a href="inloggen.html" class="btn btn-secondary btn-sm header-login-btn">
+          <span>Inloggen</span>
+        </a>
+        <a href="aanmelden.html" class="btn btn-primary btn-sm">
+          <span>Aanmelden</span>
         </a>
         <button
           type="button"
@@ -72,11 +66,7 @@
           aria-expanded="false"
           aria-controls="nav-drawer"
         >
-          <span class="hamburger-lines" aria-hidden="true">
-            <span></span>
-            <span></span>
-            <span></span>
-          </span>
+          <span class="hamburger-lines" aria-hidden="true"><span></span><span></span><span></span></span>
         </button>
       </div>
     </div>
@@ -123,16 +113,11 @@
     </nav>
 
     <div class="drawer-footer">
-      <a
-        href="https://studio.jamaldrenthe.com/"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="btn btn-primary"
-      >
-        <span>Open de WebApp</span>
-        <svg class="btn-icon btn-icon-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-          <path d="M4.5 10h11m0 0-4.5-4.5M15.5 10 11 14.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
+      <a href="aanmelden.html" class="btn btn-primary">
+        <span>Account aanmaken</span>
+      </a>
+      <a href="inloggen.html" class="btn btn-secondary">
+        <span>Inloggen</span>
       </a>
     </div>
   </aside>
@@ -151,38 +136,36 @@
 
           <div class="hero-actions">
             <a
-              id="hero-open-webapp"
-              href="https://studio.jamaldrenthe.com/"
-              target="_blank"
-              rel="noopener noreferrer"
+              id="hero-signup"
+              href="aanmelden.html"
               class="btn btn-primary btn-lg"
             >
-              <span>Open de WebApp</span>
+              <span>Account aanmaken</span>
               <svg class="btn-icon btn-icon-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                 <path d="M4.5 10h11m0 0-4.5-4.5M15.5 10 11 14.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
             </a>
-            <a id="hero-explore" href="#vocal-studio" class="btn btn-secondary btn-lg">
-              <span>Bekijk de studio</span>
+            <a id="hero-login" href="inloggen.html" class="btn btn-secondary btn-lg">
+              <span>Inloggen</span>
             </a>
           </div>
 
           <div class="spec-strip mono" aria-label="Technische specificaties">
             <span class="spec-item"><span class="spec-dot" aria-hidden="true"></span>48 kHz · Stereo</span>
-            <span class="spec-item"><span class="spec-dot spec-dot--rec" aria-hidden="true"></span>Direct opnemen</span>
-            <span class="spec-item">Lokaal &amp; .s285 sessies</span>
+            <span class="spec-item"><span class="spec-dot spec-dot--rec" aria-hidden="true"></span>Alleen met account</span>
+            <span class="spec-item">Cloud &amp; .s285 sessies</span>
             <span class="spec-item">WAV-export</span>
           </div>
         </div>
 
-        <!-- Real WebApp Preview -->
+        <!-- Real Studio Preview -->
         <div class="studio-frame">
           <div class="studio-frame-bar mono">
             <div class="studio-frame-left">
               <span class="window-dots" aria-hidden="true">
                 <span></span><span></span><span></span>
               </span>
-              <span class="studio-url">studio.jamaldrenthe.com</span>
+              <span class="studio-url">JD Studio 285 · Preview</span>
             </div>
 
             <div class="mode-switcher" role="group" aria-label="Kies studio-weergave">
@@ -220,14 +203,7 @@
             </div>
           </div>
 
-          <a
-            id="preview-open-webapp"
-            href="https://studio.jamaldrenthe.com/"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="studio-screen"
-            aria-label="Open JD Studio 285 WebApp op studio.jamaldrenthe.com"
-          >
+          <div class="studio-screen">
             <img
               id="studio-preview-img"
               src="assets/studio-285-preview.png"
@@ -235,13 +211,7 @@
               width="1280"
               height="720"
             />
-            <span class="studio-screen-cta">
-              <span>Start sessie in de WebApp</span>
-              <svg class="btn-icon btn-icon-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                <path d="M4.5 10h11m0 0-4.5-4.5M15.5 10 11 14.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </span>
-          </a>
+          </div>
         </div>
       </div>
     </section>
@@ -482,11 +452,9 @@
               </p>
             </div>
             <a
-              href="https://studio.jamaldrenthe.com/"
-              target="_blank"
-              rel="noopener noreferrer"
+              href="vocal-studio.html"
               class="workspace-preview"
-              aria-label="Bekijk Vocal Studio in de WebApp"
+              aria-label="Meer over Vocal Studio"
             >
               <img
                 src="assets/studio-285-preview.png"
@@ -512,18 +480,15 @@
               </p>
             </div>
             <a
-              href="https://studio.jamaldrenthe.com/"
-              target="_blank"
-              rel="noopener noreferrer"
+              href="productie.html"
               class="workspace-preview"
-              aria-label="Bekijk Production Workspace in de WebApp"
+              aria-label="Meer over Production Workspace"
             >
               <img
                 src="assets/production-preview.png"
                 alt="Screenshot van JD Studio 285 Production Workspace met 18-sporen Playlist, Panel Picker en transportbalk"
                 width="1280"
                 height="720"
-                loading="lazy"
               />
             </a>
             <div class="workspace-tags mono">
@@ -548,9 +513,9 @@
         <div class="steps-grid">
           <article class="step-card">
             <span class="step-num mono">01</span>
-            <h3>Open &amp; stel je microfoon in</h3>
+            <h3>Log in &amp; stel je microfoon in</h3>
             <p>
-              Ga naar studio.jamaldrenthe.com, doe een korte Mic Check en sleep eventueel direct een instrumental in de Vocal Playlist.
+              Log in met je JD Studio 285 account, doe een korte Mic Check en sleep direct een instrumental in de Vocal Playlist.
             </p>
           </article>
 
@@ -564,9 +529,9 @@
 
           <article class="step-card">
             <span class="step-num mono">03</span>
-            <h3>Bewaar lokaal of exporteer WAV</h3>
+            <h3>Bewaar in je account &amp; exporteer WAV</h3>
             <p>
-              Werk lokaal zonder verplicht account, log in voor je privépresets in de cloud of exporteer direct een 48 kHz stereo WAV-bestand.
+              Synchroniseer je privépresets en sessies in je persoonlijke account en exporteer direct een 48 kHz stereo WAV-bestand.
             </p>
           </article>
         </div>
@@ -578,25 +543,23 @@
       <div class="container">
         <div class="cta-box">
           <div class="cta-copy">
-            <h2>Klaar om je volgende sessie te starten?</h2>
+            <h2>Klaar om te starten met JD Studio 285?</h2>
             <p>
-              Open JD Studio 285 direct in je browser. Geen installatie nodig — je kunt lokaal werken of inloggen met Google om je privépresets te synchroniseren.
+              Toegang tot de studio is exclusief voor leden met een account. Kies een pakket, maak je account aan en log direct in.
             </p>
           </div>
           <div class="cta-actions">
             <a
-              id="cta-open-webapp"
-              href="https://studio.jamaldrenthe.com/"
-              target="_blank"
-              rel="noopener noreferrer"
+              id="cta-signup"
+              href="aanmelden.html"
               class="btn btn-primary btn-lg"
             >
-              <span>Open JD Studio 285</span>
+              <span>Account aanmaken</span>
               <svg class="btn-icon btn-icon-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                 <path d="M4.5 10h11m0 0-4.5-4.5M15.5 10 11 14.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
             </a>
-            <span class="cta-hint mono">studio.jamaldrenthe.com</span>
+            <span class="cta-hint mono">Al een account? <a href="inloggen.html" style="color: var(--accent-teal);">Inloggen</a></span>
           </div>
         </div>
       </div>
@@ -621,15 +584,11 @@
       </div>
 
       <div class="footer-meta mono">
-        <span>48 kHz · Stereo · Vocal Studio 2</span>
-        <a
-          id="footer-open-webapp"
-          href="https://studio.jamaldrenthe.com/"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          studio.jamaldrenthe.com ↗
-        </a>
+        <a href="prijzen.html">Prijzen</a>
+        <a href="faq.html">FAQ</a>
+        <a href="contact.html">Contact</a>
+        <a href="inloggen.html">Inloggen</a>
+        <a href="aanmelden.html">Aanmelden</a>
       </div>
     </div>
   </footer>
