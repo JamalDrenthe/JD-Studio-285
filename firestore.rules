@@ -1,83 +1,18 @@
 rules_version = '2';
-
-// ===============================================================
-// Assumed Data Model — Studio 285 (Firebase project: jd-studio-285)
-// ===============================================================
-//
-// Collection: /usernames/{username}
-// Document ID: Lowercase handle matching ^[a-z0-9._-]{3,24}$
-// Purpose: Public single-document username availability lookup (ZERO PII).
-// Fields:
-//   - uid: string (required, immutable, must equal request.auth.uid on create)
-//   - createdAt: timestamp (required, immutable, must equal request.time on create)
-//
-// Collection: /studioUsers/{uid}/profile/{docId}
-// Document ID: Strictly 'account'
-// Purpose: Private owner-only user profile & onboarding metadata (contains PII).
-// Fields:
-//   - username: string (required, matches ^[a-z0-9._-]{3,24}$)
-//   - firstName: string (required, 1..80 chars)
-//   - lastName: string (required, 1..80 chars)
-//   - artistName: string (optional, 0..80 chars)
-//   - email: string (required, valid email format, <= 254 chars)
-//   - phone: string (optional, 0..40 chars)
-//   - plan: string (required, enum: 'starter' | 'pro' | 'studio')
-//   - billingType: string (optional, enum: 'personal' | 'business')
-//   - country: string (optional, 0..40 chars)
-//   - company: string (optional, 0..120 chars)
-//   - vat: string (optional, 0..40 chars)
-//   - role: string (optional, creative role enum: 'vocalist' | 'producer' | 'songwriter' | 'studio')
-//   - genre: string (optional, 0..60 chars)
-//   - focus: list<string> (optional, <= 10 items, values in ['vocal', 'production', 'hooks', 'releases'])
-//   - goal: string (optional, 0..80 chars)
-//   - experience: string (optional, 0..60 chars)
-//   - notes: string (optional, 0..1000 chars)
-//   - updatesOptIn: bool (optional)
-//   - createdAt: timestamp (required, immutable, == request.time on create)
-//   - updatedAt: timestamp (required, == request.time on create/update)
-//
-// Collection: /studioUsers/{uid}/mixPresets/{presetId}
-// Document ID: Preset identifier (1..128 chars)
-// Purpose: Owner-only saved Vocal Studio / EQ mix presets.
-// Access: Owner-only; list queries must specify limit <= 25.
-//
-// Collection: /studioUsers/{uid}/vocalV2/{docId}
-// Document ID: Vocal Studio V2 state/session document (1..128 chars)
-// Purpose: Owner-only Vocal Studio V2 workspace state and presets.
-// Access: Owner-only; list queries must specify limit <= 25.
-//
-// ===============================================================
-
 service cloud.firestore {
   match /databases/{database}/documents {
-
-    // ===============================================================
-    // Helper Functions
-    // ===============================================================
-
-    function isAuthenticated() {
-      return request.auth != null;
+    function own(uid) {
+      return request.auth != null && request.auth.uid == uid &&
+        (request.auth.token.firebase.sign_in_provider == 'google.com' ||
+          (request.auth.token.firebase.sign_in_provider in ['password','custom'] &&
+           request.auth.token.email.matches('^[a-z0-9._-]{3,24}@users[.]studio285[.]app$') &&
+           get(/databases/$(database)/documents/usernames/$(request.auth.token.email.split('@')[0])).data.uid == uid));
     }
-
-    function isOwner(userId) {
-      return isAuthenticated() && request.auth.uid == userId;
+    function usernameOwner(name) {
+      return request.auth != null && isValidUsername(name) &&
+        request.auth.token.firebase.sign_in_provider in ['password','custom'] &&
+        request.auth.token.email == name + '@users.studio285.app';
     }
-
-    function isDocOwner() {
-      return isAuthenticated() && request.auth.uid == resource.data.uid;
-    }
-
-    function uidUnchanged() {
-      return !('uid' in request.resource.data) ||
-        request.resource.data.uid == request.auth.uid;
-    }
-
-    function uidNotModified() {
-      return !('uid' in request.resource.data) ||
-        !('uid' in resource.data) ||
-        request.resource.data.uid == resource.data.uid;
-    }
-
     function hasRequiredFields(fields) {
       return request.resource.data.keys().hasAll(fields);
     }
@@ -92,7 +27,8 @@ service cloud.firestore {
 
     function isValidUsername(username) {
       return username is string &&
-        username.matches('^[a-z0-9._-]{3,24}$');
+        username.matches('^[a-z0-9._-]{3,24}$') && !username.matches('^__.*__$') &&
+        !username.matches('^[.].*|.*[.]$|.*[.][.].*');
     }
 
     function isValidEmail(email) {
@@ -113,27 +49,6 @@ service cloud.firestore {
       return !(field in data) ||
         (data[field] is string && data[field] in allowedValues);
     }
-
-    function isValidListLimit(maxLimit) {
-      return request.query.limit is int &&
-        request.query.limit > 0 &&
-        request.query.limit <= maxLimit;
-    }
-
-    function isValidDocId(docId) {
-      return docId is string && docId.size() >= 1 && docId.size() <= 128;
-    }
-
-    function isValidOptionalTimestampLike(data, field) {
-      return !(field in data) ||
-        data[field] is timestamp ||
-        (data[field] is int && data[field] >= 0) ||
-        (data[field] is string && data[field].size() <= 64);
-    }
-
-    // ===============================================================
-    // Domain Validators (Used in BOTH create and update)
-    // ===============================================================
 
     function isValidUsernameDoc(data) {
       return hasOnlyAllowedFields(['uid', 'createdAt']) &&
@@ -200,107 +115,60 @@ service cloud.firestore {
         data.updatedAt is timestamp;
     }
 
-    function isValidMixPreset(data, uid) {
-      return data.keys().size() >= 1 &&
-        data.keys().size() <= 30 &&
-        (!('uid' in data) || data.uid == uid) &&
-        isValidOptionalString(data, 'name', 1, 120) &&
-        isValidOptionalString(data, 'note', 0, 500) &&
-        isValidOptionalString(data, 'notes', 0, 2000) &&
-        (!('settings' in data) || (data.settings is map && data.settings.keys().size() <= 64)) &&
-        (!('params' in data) || (data.params is map && data.params.keys().size() <= 64)) &&
-        (!('slots' in data) ||
-          (data.slots is list && data.slots.size() <= 32) ||
-          (data.slots is map && data.slots.keys().size() <= 32)) &&
-        isValidOptionalTimestampLike(data, 'createdAt') &&
-        isValidOptionalTimestampLike(data, 'updatedAt');
-    }
 
-    function isValidVocalV2Doc(data, uid) {
-      return data.keys().size() >= 1 &&
-        data.keys().size() <= 40 &&
-        (!('uid' in data) || data.uid == uid) &&
-        isValidOptionalString(data, 'name', 0, 160) &&
-        isValidOptionalString(data, 'title', 0, 160) &&
-        (!('version' in data) ||
-          (data.version is int && data.version >= 0 && data.version <= 1000) ||
-          (data.version is string && data.version.size() <= 32)) &&
-        isValidOptionalTimestampLike(data, 'createdAt') &&
-        isValidOptionalTimestampLike(data, 'updatedAt');
-    }
-
-    // ===============================================================
-    // Collection Rules
-    // ===============================================================
-
-    // Public single-document username availability check (ZERO PII).
-    // Strictly forbids collection listing to prevent scraping/enumeration.
+    // Registration writes both documents in one batch. Never expose profile fields here.
     match /usernames/{username} {
       allow get: if isValidUsername(username);
+      allow list, update: if false;
+      allow create: if usernameOwner(username) && isValidUsernameDoc(request.resource.data)
+        && getAfter(/databases/$(database)/documents/studioUsers/$(request.auth.uid)/profile/account).data.username == username;
+      allow delete: if usernameOwner(username) && resource.data.uid == request.auth.uid &&
+        !existsAfter(/databases/$(database)/documents/studioUsers/$(request.auth.uid)/profile/account);
+    }
+    match /studioUsers/{uid}/profile/account {
+      allow get: if request.auth != null && request.auth.uid == uid;
       allow list: if false;
-      allow create: if isAuthenticated() &&
-        isValidUsername(username) &&
-        !exists(/databases/$(database)/documents/usernames/$(username)) &&
-        isValidUsernameDoc(request.resource.data);
-      allow update: if false;
-      allow delete: if isDocOwner() && isValidUsername(username);
+      allow create: if usernameOwner(request.resource.data.username) && request.auth.uid == uid
+        && isValidAccountProfile(request.resource.data)
+        && request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time
+        && getAfter(/databases/$(database)/documents/usernames/$(request.resource.data.username)).data.uid == uid;
+      allow update: if own(uid) && isValidAccountProfile(request.resource.data)
+        && areImmutableFieldsUnchanged(['username','createdAt']) && request.resource.data.updatedAt == request.time;
+      allow delete: if request.auth != null && request.auth.uid == uid &&
+        !existsAfter(/databases/$(database)/documents/usernames/$(resource.data.username));
     }
-
-    // Owner-only Studio 285 user subcollections.
-    match /studioUsers/{uid} {
-      // Strictly owner-only account profile document (contains PII).
-      match /profile/{docId} {
-        allow get: if isOwner(uid) && docId == 'account';
-        allow list: if false;
-        allow create: if isOwner(uid) &&
-          docId == 'account' &&
-          isValidAccountProfile(request.resource.data) &&
-          request.resource.data.createdAt == request.time &&
-          request.resource.data.updatedAt == request.time;
-        allow update: if isOwner(uid) &&
-          docId == 'account' &&
-          isValidAccountProfile(request.resource.data) &&
-          areImmutableFieldsUnchanged(['createdAt']) &&
-          request.resource.data.updatedAt == request.time;
-        allow delete: if isOwner(uid) && docId == 'account';
-      }
-
-      // Owner-only saved mix presets (list capped at limit <= 25).
-      match /mixPresets/{presetId} {
-        allow get: if isOwner(uid) && isValidDocId(presetId);
-        allow list: if isOwner(uid) && isValidListLimit(25);
-        allow create: if isOwner(uid) &&
-          isValidDocId(presetId) &&
-          uidUnchanged() &&
-          isValidMixPreset(request.resource.data, uid);
-        allow update: if isOwner(uid) &&
-          isValidDocId(presetId) &&
-          uidNotModified() &&
-          (!('createdAt' in resource.data) || request.resource.data.createdAt == resource.data.createdAt) &&
-          isValidMixPreset(request.resource.data, uid);
-        allow delete: if isOwner(uid) && isValidDocId(presetId);
-      }
-
-      // Owner-only Vocal Studio V2 workspace documents (list capped at limit <= 25).
-      match /vocalV2/{docId} {
-        allow get: if isOwner(uid) && isValidDocId(docId);
-        allow list: if isOwner(uid) && isValidListLimit(25);
-        allow create: if isOwner(uid) &&
-          isValidDocId(docId) &&
-          uidUnchanged() &&
-          isValidVocalV2Doc(request.resource.data, uid);
-        allow update: if isOwner(uid) &&
-          isValidDocId(docId) &&
-          uidNotModified() &&
-          (!('createdAt' in resource.data) || request.resource.data.createdAt == resource.data.createdAt) &&
-          isValidVocalV2Doc(request.resource.data, uid);
-        allow delete: if isOwner(uid) && isValidDocId(docId);
-      }
+    function bounded(n, lo, hi) {
+      return n is number && n >= lo && n <= hi;
     }
-
-    // Explicit default deny for all other paths.
-    match /{document=**} {
-      allow read, write: if false;
+    function vocal(v) {
+      return v.keys().hasOnly(['volumeDb','pan','lowDb','midDb','highDb','threshold','ratio','attack','release','reverb','delay'])
+        && bounded(v.volumeDb,-40,10) && bounded(v.pan,-1,1)
+        && bounded(v.lowDb,-15,15) && bounded(v.midDb,-15,15) && bounded(v.highDb,-15,15)
+        && bounded(v.threshold,-100,0) && bounded(v.ratio,1,20)
+        && bounded(v.attack,0,1) && bounded(v.release,0,1)
+        && bounded(v.reverb,0,1) && bounded(v.delay,0,1);
+    }
+    function valid(p) {
+      return p.keys().hasOnly(['schema','name','kind','values','createdAt'])
+        && p.schema == 1 && p.name is string && p.name.size() > 0 && p.name.size() <= 64
+        && p.createdAt == request.time && p.values is map
+        && ((p.kind == 'vocal' && vocal(p.values)) ||
+            (p.kind == 'master' && p.values.keys().hasOnly(['masterDb']) && bounded(p.values.masterDb,-40,10)));
+    }
+    match /studioUsers/{uid}/vocalV2/{id} {
+      allow get, delete: if own(uid);
+      allow list: if own(uid) && request.query.limit <= 25;
+      allow create: if own(uid) && id.matches('[a-zA-Z0-9]{20}')
+        && request.resource.data.keys().hasOnly(['schema','kind','name','payload','createdAt'])
+        && request.resource.data.schema == 2 && request.resource.data.kind in ['session','preset']
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 64
+        && request.resource.data.payload is string && request.resource.data.payload.size() <= 180000
+        && request.resource.data.createdAt == request.time;
+    }
+    match /studioUsers/{uid}/mixPresets/{presetId} {
+      allow get, delete: if own(uid);
+      allow list: if own(uid) && request.query.limit <= 25;
+      allow create: if own(uid) && presetId.matches('[a-zA-Z0-9]{20}') && valid(request.resource.data);
     }
   }
 }

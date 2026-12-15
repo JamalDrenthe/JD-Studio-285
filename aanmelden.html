@@ -103,7 +103,7 @@
             <h2>Aanmelden</h2>
             <p class="auth-card-sub">Velden met een * zijn verplicht.</p>
 
-            <form class="studio-form js-studio-form" id="signup-form">
+            <form method="post" onsubmit="return false" class="studio-form js-studio-form" id="signup-form">
               <!-- 1. Persoonlijke gegevens & Account -->
               <fieldset class="form-fieldset">
                 <legend class="form-legend mono">01 · Jouw gegevens &amp; inlognaam</legend>
@@ -120,7 +120,7 @@
                       autocomplete="username"
                       minlength="3"
                       maxlength="24"
-                      pattern="[a-zA-Z0-9._-]{3,24}"
+                      pattern="[a-zA-Z0-9._\-]{3,24}"
                       required
                     />
                     <button type="button" id="check-username-btn" class="username-check-btn">
@@ -135,28 +135,28 @@
                 <div class="form-row-2">
                   <div class="form-group">
                     <label for="signup-firstname">Voornaam *</label>
-                    <input id="signup-firstname" name="firstName" type="text" class="form-input" placeholder="Bijv. Jamal" autocomplete="given-name" required />
+                    <input id="signup-firstname" maxlength="80" name="firstName" type="text" class="form-input" placeholder="Bijv. Jamal" autocomplete="given-name" required />
                   </div>
                   <div class="form-group">
                     <label for="signup-lastname">Achternaam *</label>
-                    <input id="signup-lastname" name="lastName" type="text" class="form-input" placeholder="Bijv. Drenthe" autocomplete="family-name" required />
+                    <input id="signup-lastname" maxlength="80" name="lastName" type="text" class="form-input" placeholder="Bijv. Drenthe" autocomplete="family-name" required />
                   </div>
                 </div>
 
                 <div class="form-row-2">
                   <div class="form-group">
                     <label for="signup-artist">Artiestennaam of studionaam</label>
-                    <input id="signup-artist" name="artistName" type="text" class="form-input" placeholder="Bijv. Studio 285" />
+                    <input id="signup-artist" maxlength="80" name="artistName" type="text" class="form-input" placeholder="Bijv. Studio 285" />
                   </div>
                   <div class="form-group">
                     <label for="signup-phone">Telefoonnummer</label>
-                    <input id="signup-phone" name="phone" type="tel" class="form-input" placeholder="+31 6 12345678" autocomplete="tel" />
+                    <input id="signup-phone" maxlength="40" name="phone" type="tel" class="form-input" placeholder="+31 6 12345678" autocomplete="tel" />
                   </div>
                 </div>
 
                 <div class="form-group">
                   <label for="signup-email">E-mailadres *</label>
-                  <input id="signup-email" name="email" type="email" class="form-input" placeholder="jij@studio.nl" autocomplete="email" required />
+                  <input id="signup-email" maxlength="254" name="email" type="email" class="form-input" placeholder="jij@studio.nl" autocomplete="email" required />
                 </div>
 
                 <div class="form-row-2">
@@ -225,11 +225,11 @@
                   <div class="form-row-2">
                     <div class="form-group">
                       <label for="signup-company">Bedrijfsnaam / Label</label>
-                      <input id="signup-company" name="company" type="text" class="form-input" placeholder="Bijv. Studio 285 B.V." />
+                      <input id="signup-company" maxlength="120" name="company" type="text" class="form-input" placeholder="Bijv. Studio 285 B.V." />
                     </div>
                     <div class="form-group">
                       <label for="signup-vat">BTW-nummer</label>
-                      <input id="signup-vat" name="vat" type="text" class="form-input" placeholder="NL000000000B01" />
+                      <input id="signup-vat" maxlength="40" name="vat" type="text" class="form-input" placeholder="NL000000000B01" />
                     </div>
                   </div>
                 </div>
@@ -304,7 +304,7 @@
 
                 <div class="form-group">
                   <label for="signup-notes">Extra wensen of vragen (optioneel)</label>
-                  <textarea id="signup-notes" name="notes" class="form-textarea" placeholder="Vertel kort waar je aan werkt of wat je zoekt..."></textarea>
+                  <textarea id="signup-notes" maxlength="1000" name="notes" class="form-textarea" placeholder="Vertel kort waar je aan werkt of wat je zoekt..."></textarea>
                 </div>
               </fieldset>
 
@@ -329,7 +329,7 @@
 
                 <div id="signup-error" class="form-error" role="alert"></div>
 
-                <button type="submit" id="signup-submit" class="btn btn-primary btn-lg btn-full">
+                <button disabled type="submit" id="signup-submit" class="btn btn-primary btn-lg btn-full">
                   <span>Account aanmaken</span>
                 </button>
 
@@ -362,6 +362,6 @@
     </div>
   </footer>
   <script src="script.js?v=4"></script>
-  <script type="module" src="firebase-auth.js?v=4"></script>
+  <script type="module" src="firebase-auth.js?v=5"></script>
 </body>
 </html>

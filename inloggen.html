@@ -99,7 +99,7 @@
             <h2>Inloggen</h2>
             <p class="auth-card-sub">Log in met je gebruikersnaam en wachtwoord. Je wordt daarna automatisch doorgestuurd naar Studio 285.</p>
 
-            <form class="studio-form js-studio-form" id="login-form">
+            <form method="post" onsubmit="return false" class="studio-form js-studio-form" id="login-form">
               <div class="form-group">
                 <label for="login-username">Gebruikersnaam</label>
                 <input
@@ -155,7 +155,7 @@
 
               <div id="login-error" class="form-error" role="alert"></div>
 
-              <button type="submit" id="login-submit" class="btn btn-primary btn-lg btn-full">
+              <button disabled type="submit" id="login-submit" class="btn btn-primary btn-lg btn-full">
                 <span>Inloggen</span>
               </button>
 
@@ -165,12 +165,12 @@
             <!-- Inline Password Reset Panel -->
             <div id="reset-panel" class="reset-panel" aria-hidden="true">
               <p>Vul je gebruikersnaam of e-mailadres in om een herstellink aan te vragen.</p>
-              <form class="studio-form js-studio-form" id="reset-form">
+              <form method="post" onsubmit="return false" class="studio-form js-studio-form" id="reset-form">
                 <div class="form-group">
                   <label for="reset-email">Gebruikersnaam of e-mailadres</label>
                   <input id="reset-email" name="resetEmail" type="text" class="form-input" placeholder="bijv. jamal285" required />
                 </div>
-                <button type="submit" class="btn btn-secondary btn-sm btn-full">
+                <button disabled type="submit" class="btn btn-secondary btn-sm btn-full">
                   <span>Herstellink aanvragen</span>
                 </button>
                 <div class="form-feedback" role="status" aria-live="polite">
@@ -204,6 +204,6 @@
     </div>
   </footer>
   <script src="script.js?v=4"></script>
-  <script type="module" src="firebase-auth.js?v=4"></script>
+  <script type="module" src="firebase-auth.js?v=5"></script>
 </body>
 </html>

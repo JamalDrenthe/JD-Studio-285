@@ -7,8 +7,9 @@
 
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {
-  browserLocalPersistence,
-  browserSessionPersistence,
+  inMemoryPersistence,
+  deleteUser,
+  signOut,
   createUserWithEmailAndPassword,
   getAuth,
   sendPasswordResetEmail,
@@ -21,7 +22,7 @@ import {
   getDoc,
   getFirestore,
   serverTimestamp,
-  setDoc,
+  writeBatch,
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-lite.js';
 
 const STUDIO_URL = 'https://studio.jamaldrenthe.com/';
@@ -44,7 +45,7 @@ function normalizeUsername(raw) {
 }
 
 function isValidUsername(username) {
-  return USERNAME_REGEX.test(username);
+  return USERNAME_REGEX.test(username) && !/^__.*__$|^[.]|[.]$|[.][.]/.test(username);
 }
 
 function toAuthEmail(rawInput) {
@@ -56,6 +57,8 @@ function toAuthEmail(rawInput) {
 function mapFirebaseError(err) {
   const code = err?.code || '';
   switch (code) {
+    case 'studio/handoff':
+      return 'Je account bestaat, maar de studio kon de aanmelding niet overnemen. Probeer opnieuw in te loggen.';
     case 'auth/invalid-credential':
     case 'auth/user-not-found':
     case 'auth/wrong-password':
@@ -73,7 +76,7 @@ function mapFirebaseError(err) {
     case 'permission-denied':
       return 'Firebase-regels voor gebruikersnamen zijn nog niet actief in jd-studio-285.';
     default:
-      return err?.message || 'Er ging iets mis. Probeer het opnieuw.';
+      return 'Er ging iets mis. Probeer het opnieuw.';
   }
 }
 
@@ -113,12 +116,22 @@ async function checkUsernameAvailability(raw) {
   }
 }
 
-function redirectToStudio(username) {
-  const target = new URL(STUDIO_URL);
-  if (username) {
-    target.hash = `studio_user=${encodeURIComponent(username)}`;
+async function redirectToStudio(user, remember) {
+  try {
+    const response = await fetch(new URL('api/studio/handoff', STUDIO_URL), {
+      method: 'POST', credentials: 'include', redirect: 'error', cache: 'no-store',
+      headers: { Authorization: 'Bearer ' + await user.getIdToken(), 'X-Studio-Remember': remember ? '1' : '0' },
+      signal: AbortSignal.timeout(20000),
+    });
+    if (!response.ok) throw Error();
+    const { code } = await response.json();
+    if (typeof code !== 'string' || !/^[a-f0-9]{64}$/.test(code)) throw Error();
+    await signOut(auth);
+    window.location.replace(STUDIO_URL + '#handoff=' + code);
+  } catch {
+    await signOut(auth).catch(() => {});
+    throw Object.assign(new Error(), {code:'studio/handoff'});
   }
-  window.location.assign(target.toString());
 }
 
 /* ==========================================================================
@@ -137,6 +150,7 @@ if (signupForm) {
 
   let lastCheck = { status: 'empty', username: '' };
   let debounceTimer = null;
+  let checkId = 0;
 
   function setStatus(status, message) {
     if (!statusEl) return;
@@ -146,6 +160,7 @@ if (signupForm) {
 
   async function runUsernameCheck() {
     if (!usernameInput) return lastCheck;
+    const id = ++checkId;
     const username = normalizeUsername(usernameInput.value);
     usernameInput.value = username;
 
@@ -163,6 +178,7 @@ if (signupForm) {
 
     setStatus('checking', `Controleren of @${username} beschikbaar is...`);
     const result = await checkUsernameAvailability(username);
+    if (id !== checkId || normalizeUsername(usernameInput.value) !== username) return {status:'stale'};
     lastCheck = result;
     setStatus(result.status, result.message);
     return result;
@@ -170,7 +186,9 @@ if (signupForm) {
 
   if (usernameInput) {
     usernameInput.addEventListener('input', () => {
+      ++checkId;
       clearTimeout(debounceTimer);
+      setStatus('idle', '');
       lastCheck = { status: 'checking', username: normalizeUsername(usernameInput.value) };
       debounceTimer = setTimeout(runUsernameCheck, 450);
     });
@@ -201,7 +219,12 @@ if (signupForm) {
       return;
     }
 
+    if (submitBtn.disabled) return;
+    clearTimeout(debounceTimer);
+    submitBtn.disabled = true;
     const check = await runUsernameCheck();
+    submitBtn.disabled = false;
+    if (check.status === 'stale') return;
     if (check.status !== 'available') {
       if (errorBox) {
         errorBox.textContent =
@@ -240,17 +263,22 @@ if (signupForm) {
       submitBtn.textContent = 'Account aanmaken...';
     }
 
+    let created;
+    let committed = false;
+    let commitStarted = false;
     try {
-      await setPersistence(auth, browserLocalPersistence);
+      await setPersistence(auth, inMemoryPersistence);
       const cred = await createUserWithEmailAndPassword(auth, toAuthEmail(username), password);
+      created = cred.user;
       await updateProfile(cred.user, { displayName: username });
 
-      await setDoc(doc(db, 'usernames', username), {
+      const batch = writeBatch(db);
+      batch.set(doc(db, 'usernames', username), {
         uid: cred.user.uid,
         createdAt: serverTimestamp(),
       });
 
-      await setDoc(doc(db, 'studioUsers', cred.user.uid, 'profile', 'account'), {
+      batch.set(doc(db, 'studioUsers', cred.user.uid, 'profile', 'account'), {
         username,
         firstName,
         lastName,
@@ -273,13 +301,19 @@ if (signupForm) {
         updatedAt: serverTimestamp(),
       });
 
-      if (feedbackBox) {
-        feedbackBox.innerHTML = `Welkom <strong>@${username}</strong>! Je account is aangemaakt. Je wordt nu doorgestuurd naar Studio 285...`;
-        feedbackBox.classList.add('is-visible');
-      }
-
-      setTimeout(() => redirectToStudio(username), 900);
+      commitStarted = true;
+      await batch.commit();
+      committed = true;
+      submitBtn.textContent = 'Studio openen…';
+      await redirectToStudio(cred.user, true);
     } catch (err) {
+      // Never delete an account after an ambiguous commit or a failed redirect.
+      if (created && !committed) {
+        const absent = !commitStarted || err.code === 'permission-denied' ||
+          await getDoc(doc(db,'usernames',username)).then(snap => !snap.exists()).catch(() => false);
+        if (absent) await deleteUser(created).catch(() => {});
+        await signOut(auth).catch(() => {});
+      }
       if (errorBox) {
         errorBox.textContent = mapFirebaseError(err);
         errorBox.classList.add('is-visible');
@@ -312,7 +346,8 @@ if (loginForm) {
     const rawUsername = normalizeUsername(usernameInput?.value);
     const password = pwInput?.value || '';
 
-    if (!rawUsername || !password) {
+    if (submitBtn.disabled) return;
+    if (!isValidUsername(rawUsername) || !password) {
       if (errorBox) {
         errorBox.textContent = 'Vul je gebruikersnaam en wachtwoord in.';
         errorBox.classList.add('is-visible');
@@ -327,19 +362,10 @@ if (loginForm) {
     }
 
     try {
-      await setPersistence(
-        auth,
-        rememberInput?.checked ? browserLocalPersistence : browserSessionPersistence
-      );
+      await setPersistence(auth, inMemoryPersistence);
       const cred = await signInWithEmailAndPassword(auth, toAuthEmail(rawUsername), password);
-      const signedInName = cred.user.displayName || rawUsername;
-
-      if (feedbackBox) {
-        feedbackBox.innerHTML = `Ingelogd als <strong>@${signedInName}</strong> — je wordt automatisch doorgestuurd naar Studio 285...`;
-        feedbackBox.classList.add('is-visible');
-      }
-
-      setTimeout(() => redirectToStudio(signedInName), 650);
+      submitBtn.textContent = 'Studio openen…';
+      await redirectToStudio(cred.user, Boolean(rememberInput?.checked));
     } catch (err) {
       if (errorBox) {
         errorBox.textContent = mapFirebaseError(err);
@@ -374,4 +400,9 @@ if (resetForm) {
       feedbackBox.classList.add('is-visible');
     }
   });
+}
+
+// Enable submission only after Firebase and every event handler have loaded.
+for (const form of [signupForm, loginForm, resetForm]) {
+  if (form) form.querySelector('button[type="submit"]').disabled = false;
 }
