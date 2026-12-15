@@ -7,22 +7,13 @@
 
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {
-  inMemoryPersistence,
-  deleteUser,
-  signOut,
-  createUserWithEmailAndPassword,
   getAuth,
   sendPasswordResetEmail,
-  setPersistence,
-  signInWithEmailAndPassword,
-  updateProfile,
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import {
   doc,
   getDoc,
   getFirestore,
-  serverTimestamp,
-  writeBatch,
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-lite.js';
 
 const STUDIO_URL = 'https://studio.jamaldrenthe.com/';
@@ -116,21 +107,50 @@ async function checkUsernameAvailability(raw) {
   }
 }
 
-async function redirectToStudio(user, remember) {
+// The exact Studio origin handles the Firebase login in this tab. The
+// private MessageChannel never posts credentials to the server or a URL.
+async function redirectToStudio(username, password, remember, profile) {
+  const iframe = document.createElement('iframe');
+  iframe.hidden = true;
+  iframe.referrerPolicy = 'no-referrer';
+  iframe.src = new URL('studio-transfer.html', STUDIO_URL).href;
+  const {port1,port2} = new MessageChannel();
+  const fail = () => Object.assign(new Error(), {code:'studio/handoff'});
+  function receive() {
+    return new Promise((resolve,reject) => {
+      const timeout = setTimeout(()=>reject(fail()),30000);
+      port1.onmessage = ({data}) => {
+        clearTimeout(timeout);
+        if (data.error) reject(Object.assign(new Error(), {code:data.error}));
+        else resolve(data);
+      };
+    });
+  }
   try {
+    const connected = receive();
+    iframe.onload = () => iframe.contentWindow.postMessage('studio285.connect',new URL(STUDIO_URL).origin,[port2]);
+    document.body.appendChild(iframe);
+    if (!(await connected).connected) throw fail();
+    port1.postMessage({username,password,profile});
+    const {idToken} = await receive();
+    if (!idToken) throw fail();
     const response = await fetch(new URL('api/studio/handoff', STUDIO_URL), {
       method: 'POST', credentials: 'include', redirect: 'error', cache: 'no-store',
-      headers: { Authorization: 'Bearer ' + await user.getIdToken(), 'X-Studio-Remember': remember ? '1' : '0' },
+      headers: { Authorization: 'Bearer ' + idToken, 'X-Studio-Remember': remember ? '1' : '0' },
       signal: AbortSignal.timeout(20000),
     });
     if (!response.ok) throw Error();
     const { code } = await response.json();
     if (typeof code !== 'string' || !/^[a-f0-9]{64}$/.test(code)) throw Error();
-    await signOut(auth);
+    port1.postMessage({code});
+    if (!(await receive()).ready) throw fail();
     window.location.replace(STUDIO_URL + '#handoff=' + code);
-  } catch {
-    await signOut(auth).catch(() => {});
-    throw Object.assign(new Error(), {code:'studio/handoff'});
+  } catch (error) {
+    port1.postMessage({cancel:true});
+    throw error?.code ? error : fail();
+  } finally {
+    port1.close();
+    iframe.remove();
   }
 }
 
@@ -263,23 +283,8 @@ if (signupForm) {
       submitBtn.textContent = 'Account aanmaken...';
     }
 
-    let created;
-    let committed = false;
-    let commitStarted = false;
     try {
-      await setPersistence(auth, inMemoryPersistence);
-      const cred = await createUserWithEmailAndPassword(auth, toAuthEmail(username), password);
-      created = cred.user;
-      await updateProfile(cred.user, { displayName: username });
-
-      const batch = writeBatch(db);
-      batch.set(doc(db, 'usernames', username), {
-        uid: cred.user.uid,
-        createdAt: serverTimestamp(),
-      });
-
-      batch.set(doc(db, 'studioUsers', cred.user.uid, 'profile', 'account'), {
-        username,
+      await redirectToStudio(username,password,true,{
         firstName,
         lastName,
         artistName,
@@ -297,23 +302,8 @@ if (signupForm) {
         experience,
         notes,
         updatesOptIn,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
       });
-
-      commitStarted = true;
-      await batch.commit();
-      committed = true;
-      submitBtn.textContent = 'Studio openen…';
-      await redirectToStudio(cred.user, true);
     } catch (err) {
-      // Never delete an account after an ambiguous commit or a failed redirect.
-      if (created && !committed) {
-        const absent = !commitStarted || err.code === 'permission-denied' ||
-          await getDoc(doc(db,'usernames',username)).then(snap => !snap.exists()).catch(() => false);
-        if (absent) await deleteUser(created).catch(() => {});
-        await signOut(auth).catch(() => {});
-      }
       if (errorBox) {
         errorBox.textContent = mapFirebaseError(err);
         errorBox.classList.add('is-visible');
@@ -362,10 +352,7 @@ if (loginForm) {
     }
 
     try {
-      await setPersistence(auth, inMemoryPersistence);
-      const cred = await signInWithEmailAndPassword(auth, toAuthEmail(rawUsername), password);
-      submitBtn.textContent = 'Studio openen…';
-      await redirectToStudio(cred.user, Boolean(rememberInput?.checked));
+      await redirectToStudio(rawUsername,password,Boolean(rememberInput?.checked));
     } catch (err) {
       if (errorBox) {
         errorBox.textContent = mapFirebaseError(err);
