@@ -23,7 +23,7 @@
     rel="stylesheet"
   />
   <link rel="icon" type="image/png" href="assets/jdlogo-dark-transparent.png" />
-  <link rel="stylesheet" href="styles.css?v=3" />
+  <link rel="stylesheet" href="styles.css?v=10" />
 </head>
 <body>
   <!-- Header -->
@@ -43,28 +43,15 @@
         </span>
       </a>
 
-      <nav class="site-nav" aria-label="Hoofdnavigatie">
-        <a href="vocal-studio.html">Vocal Studio</a>
-        <a href="productie.html">Productie</a>
-        <a href="prijzen.html">Prijzen</a>
-        <a href="faq.html">FAQ</a>
-        <a href="contact.html">Contact</a>
-      </nav>
 
       <div class="header-actions">
-        <a href="inloggen.html" class="btn btn-secondary btn-sm header-login-btn">
-          <span>Inloggen</span>
-        </a>
-        <a href="aanmelden.html" class="btn btn-primary btn-sm">
-          <span>Aanmelden</span>
-        </a>
         <button
           type="button"
           id="hamburger-btn"
           class="hamburger-btn"
           aria-label="Open menu"
           aria-expanded="false"
-          aria-controls="nav-drawer"
+          aria-haspopup="dialog" aria-controls="nav-drawer"
         >
           <span class="hamburger-lines" aria-hidden="true"><span></span><span></span><span></span></span>
         </button>
@@ -74,7 +61,7 @@
 
   <!-- Standard Hamburger Menu Drawer -->
   <div id="drawer-backdrop" class="drawer-backdrop" aria-hidden="true"></div>
-  <aside id="nav-drawer" class="nav-drawer" aria-label="Menunavigatie" aria-hidden="true">
+  <aside id="nav-drawer" class="nav-drawer" aria-label="Menunavigatie" role="dialog" aria-modal="true" inert aria-hidden="true">
     <div class="drawer-header">
       <a href="index.html" class="brand-lockup">
         <img src="assets/jdlogo-dark-transparent.png" alt="Jamal Drenthe" class="brand-logo" width="38" height="24" />
@@ -85,7 +72,7 @@
 
     <p class="drawer-group-label mono">Studio</p>
     <nav class="drawer-nav" aria-label="Studio pagina's">
-      <a href="index.html" class="is-current">Home</a>
+      <a href="index.html" class="is-current" aria-current="page">Home</a>
       <a href="vocal-studio.html">Vocal Studio</a>
       <a href="productie.html">Productie</a>
       <a href="prijzen.html">Prijzen</a>
@@ -376,6 +363,6 @@
     </div>
   </footer>
 
-  <script src="script.js?v=3"></script>
+  <script src="script.js?v=10"></script>
 </body>
 </html>
