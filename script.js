@@ -16,36 +16,50 @@
   const drawerBackdrop = document.getElementById('drawer-backdrop');
   const drawerCloseBtn = document.getElementById('drawer-close');
 
-  function setDrawerOpen(open) {
+  let lastBodyOverflow = '';
+
+  function setDrawerOpen(open, restoreFocus = true) {
     if (!hamburgerBtn || !navDrawer || !drawerBackdrop) return;
+    if (open === (hamburgerBtn.getAttribute('aria-expanded') === 'true')) return;
     hamburgerBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    navDrawer.classList.toggle('is-open', open);
+    hamburgerBtn.setAttribute('aria-label', open ? 'Sluit menu' : 'Open menu');
+    if (!open && restoreFocus) hamburgerBtn.focus();
+    navDrawer.inert = !open;
     navDrawer.setAttribute('aria-hidden', open ? 'false' : 'true');
+    navDrawer.classList.toggle('is-open', open);
     drawerBackdrop.classList.toggle('is-open', open);
-    document.body.style.overflow = open ? 'hidden' : '';
+    if (open) {
+      lastBodyOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      drawerCloseBtn?.focus();
+    } else {
+      document.body.style.overflow = lastBodyOverflow;
+    }
   }
 
   if (hamburgerBtn && navDrawer && drawerBackdrop && !hamburgerBtn.dataset.bound) {
     hamburgerBtn.dataset.bound = '1';
-    hamburgerBtn.addEventListener('click', () => {
-      const isOpen = navDrawer.classList.contains('is-open');
-      setDrawerOpen(!isOpen);
-    });
-
+    hamburgerBtn.addEventListener('click', () => setDrawerOpen(hamburgerBtn.getAttribute('aria-expanded') !== 'true'));
     drawerBackdrop.addEventListener('click', () => setDrawerOpen(false));
-
-    if (drawerCloseBtn) {
-      drawerCloseBtn.addEventListener('click', () => setDrawerOpen(false));
-    }
-
+    drawerCloseBtn?.addEventListener('click', () => setDrawerOpen(false));
     navDrawer.querySelectorAll('a').forEach((link) => {
       link.addEventListener('click', () => setDrawerOpen(false));
     });
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && navDrawer.classList.contains('is-open')) {
+    document.addEventListener('keydown', (event) => {
+      if (hamburgerBtn.getAttribute('aria-expanded') !== 'true') return;
+      if (event.key === 'Escape') {
+        event.preventDefault();
         setDrawerOpen(false);
-        hamburgerBtn.focus();
+      }
+      if (event.key !== 'Tab') return;
+      const focusable = navDrawer.querySelectorAll('button:not([disabled]), a[href]');
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (!first || !last) return;
+      const active = document.activeElement;
+      if (!navDrawer.contains(active) || (event.shiftKey ? active === first : active === last)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
       }
     });
   }
