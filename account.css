@@ -21,5 +21,5 @@ label{display:grid;gap:5px;font-weight:600}input{min-width:0;width:100%;padding:
 .data-list{list-style:none;padding:0;margin:13px 0}.data-list li{padding:11px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;overflow-wrap:anywhere}
 .data-list time,.data-list small{color:var(--muted);white-space:nowrap}.facts{display:grid;grid-template-columns:minmax(90px,130px) 1fr;gap:8px;margin:16px 0}.facts dd{margin:0;overflow-wrap:anywhere}
 #account-profile button{margin-top:13px}
-@media(max-width:850px){.account-layout{grid-template-columns:1fr;gap:14px}.account-sidebar{position:static}.account-sidebar nav{display:flex;overflow:auto;gap:4px;padding-bottom:4px}.account-sidebar nav a{flex:none}.quiet{margin-top:6px}}
+@media(max-width:850px){.account-layout{grid-template-columns:minmax(0,1fr);gap:14px}.account-sidebar{position:static;min-width:0}.account-sidebar nav{display:flex;overflow:auto;gap:4px;padding-bottom:4px}.account-sidebar nav a{flex:none}.quiet{margin-top:6px}}
 @media(max-width:540px){.cards,.cards.bottom,.form-grid{grid-template-columns:1fr}.data-list li{display:block}.data-list time,.data-list small{display:block}}
