@@ -9,26 +9,42 @@ const {chromium}=require(process.env.PLAYWRIGHT_CORE||'playwright-core');
 const root=process.cwd();
 const appMock='export const initializeApp = cfg => {if(cfg.projectId!=="jd-studio-285")throw Error("wrong project");return cfg};';
 const authMock=`
-const obj={currentUser:sessionStorage.getItem('signed-in')?{uid:'fixture-user',displayName:'Fixture',email:'fixture@example.test',providerData:[{providerId:'google.com'}]}:null};
+function user(){
+ const admin=sessionStorage.getItem('test-owner')==='yes';
+ const email=admin?'info@jamaldrenthe.com':'fixture@example.test';
+ return {uid:'fixture-user',displayName:'Fixture',email,emailVerified:true,providerData:[{providerId:'google.com'}],
+   getIdTokenResult:async()=>({signInProvider:'google.com',claims:{email,email_verified:true}})};
+}
+const obj={currentUser:sessionStorage.getItem('signed-in')?user():null};
 let cb;export const getAuth=()=>obj;
 export const browserSessionPersistence={};
 export const setPersistence=async()=>{};
 export const onAuthStateChanged=(a,fn)=>{cb=fn; fn(a.currentUser);return ()=>{}};
 export class GoogleAuthProvider {setCustomParameters(){}}
-export const signInWithPopup=async()=>{sessionStorage.setItem('signed-in','yes');obj.currentUser={uid:'fixture-user',displayName:'Fixture',email:'fixture@example.test',providerData:[{providerId:'google.com'}]};cb?.(obj.currentUser);return {user:obj.currentUser}};
+export const signInWithPopup=async()=>{sessionStorage.setItem('signed-in','yes');obj.currentUser=user();cb?.(obj.currentUser);return {user:obj.currentUser}};
 export const signInWithEmailAndPassword=signInWithPopup;
 export const sendPasswordResetEmail=async()=>{};
 export const signOut=async()=>{sessionStorage.removeItem('signed-in');obj.currentUser=null;cb?.(null)};
 `;
 const firestoreMock=`
 export const getFirestore=()=>({});
-export const doc=(_db,...path)=>path.join('/');
+export const doc=(_db,...path)=>typeof _db==='string'&&!path.length?{id:'00000111112222233333',path:_db+'/00000111112222233333'}:path.join('/');
 export const collection=doc;
 export const orderBy=()=>{};export const limit=()=>{};
 export const query=(ref)=>ref;
 export const serverTimestamp=()=>Date.now();
 const t={toDate:()=>new Date('2031-02-12'),toMillis:()=>Date.parse('2031-02-12')};
 export const getDoc=async()=>({data:()=>undefined,exists:()=>false});
+export const collectionGroup=(_db,collection)=>'group:'+collection;
+export const documentId=()=>null;export const startAfter=()=>null;
+export const Timestamp={fromMillis(value){return {toMillis:()=>value};}};
+export const getDocs=async ref=>ref==='group:profile'
+ ? (window.adminReads=(window.adminReads||0)+1,{docs:[{ref:{path:'studioUsers/another-user/profile/account'},data:()=>({firstName:'New',lastName:'Artist',plan:'starter'})}]})
+ : {docs:[],empty:true};
+export const writeBatch=()=>{
+ const writes=[];
+ return {set(ref,value){writes.push([typeof ref==='string'?ref:ref.path,value]);},async commit(){window.adminBatch=writes;}};
+};
 export const onSnapshot=(ref,cb,listener)=>{if(typeof cb!=='function')cb=listener;
   if(ref.startsWith('studioUsers/')&&!ref.startsWith('studioUsers/fixture-user/'))throw Error('wrong UID');
   if(ref.endsWith('/profile/account'))cb({data:()=>({firstName:'Luna',lastName:'Solis',artistName:'Luna',plan:'studio',email:'contact@example.test'})});
@@ -62,6 +78,8 @@ test('mobile account dashboard signs in on the same Firebase project, lists priv
   await page.waitForURL('**/account.html');
   await page.getByText('Welkom, Luna',{exact:true}).waitFor();
   assert.equal(await page.locator('#account-plan').innerText(),'Pro');
+  assert.ok(await page.locator('#account-admin-nav').isHidden());
+  assert.equal(await page.evaluate(()=>window.adminReads??0),0);
   await page.getByRole('link',{name:'Projecten',exact:true}).click();
   assert.equal(await page.locator('#account-project-list strong').innerText(),'<b>Vocal titel</b>');
   assert.equal(await page.locator('#account-project-list b').count(),0);
@@ -77,5 +95,27 @@ test('mobile account dashboard signs in on the same Firebase project, lists priv
   await btn('Uitloggen').click();
   await page.getByRole('heading',{name:'Je werkruimte openen'}).waitFor();
   assert.equal(await page.locator('#account-project-list').innerText(),'');
+  await page.evaluate(()=>sessionStorage.setItem('test-owner','yes'));
+  await btn('Verder met Google').click();
+  await page.getByRole('link',{name:'Beheer',exact:true}).waitFor();
+  assert.equal(await page.locator('#account-plan').innerText(),'Beheerder');
+  assert.equal(await page.evaluate(()=>window.adminReads??0),0);
+  await page.getByRole('link',{name:'Beheer',exact:true}).click();
+  await btn('New Artist').click();
+  await page.getByLabel('Aanvraag',{exact:true}).selectOption('approved');
+  await page.getByLabel('Abonnement',{exact:true}).selectOption('active');
+  await page.getByLabel('Pakket',{exact:true}).selectOption('starter');
+  await page.getByLabel('Geldig tot en met',{exact:true}).fill('2031-02-11');
+  await btn('Wijzigingen opslaan').click();
+  await page.getByText('Toegang en geschiedenis zijn opgeslagen.',{exact:true}).waitFor();
+  const writes=await page.evaluate(()=>window.adminBatch.map(([path,value])=>[path,value.decision,value.updatedBy,value.auditId]));
+  assert.deepEqual(writes,[
+    ['studioUsers/another-user/access/membership','approved','fixture-user','00000111112222233333'],
+    ['studioUsers/another-user/membershipHistory/00000111112222233333','approved','fixture-user','00000111112222233333'],
+  ]);
+  await page.getByRole('link',{name:'Muziekdrive',exact:true}).click();
+  await page.getByRole('heading',{name:'Music Drive'}).waitFor();
+  assert.equal(await page.locator('#account-admin-root').innerText(),'');
+
  }finally{await browser?.close();await new Promise(r=>server.close(r));}
 });

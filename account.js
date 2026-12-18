@@ -1,3 +1,4 @@
+import {isVerifiedStudioOwner} from './assets/studio-owner-admin.mjs';
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {getAuth,browserSessionPersistence,setPersistence,onAuthStateChanged,GoogleAuthProvider,signInWithEmailAndPassword,signInWithPopup,signOut} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import * as firestore from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
@@ -15,12 +16,13 @@ const storage={starter:'1 GB',pro:'4 GB',studio:'8 GB'};
 const price={starter:'€30 per maand',pro:'€100 per maand',studio:'€200 per maand'};
 let hooks=[],network=null,driveDispose=null,currentId=null,profile=null,access=null,currentUser=null;
 let drivePending=false,networkPending=false,setupGeneration=0,writeBusy=false;
+let verifiedOwner=false,adminDispose=null,adminPending=false;
 const own=(uid,...path)=>doc(db,'studioUsers',uid,...path);
 const say=(value='',bad=false)=>{status.textContent=value;status.toggleAttribute('data-error',bad);};
 const dateFormat=new Intl.DateTimeFormat('nl-NL',{dateStyle:'medium',timeZone:'Europe/Amsterdam'});
 const date=value=>value?.toDate?.() instanceof Date?dateFormat.format(value.toDate()):'';
 const active=()=>access?.decision==='approved'&&access.subscription==='active'&&access.expiresAt?.toMillis?.()>Date.now();
-const owner=()=>currentUser?.email==='info@jamaldrenthe.com'&&currentUser.emailVerified&&currentUser.providerData.some(x=>x.providerId==='google.com');
+const owner=()=>verifiedOwner&&currentUser?.uid===auth.currentUser?.uid;
 
 function renderFacts(root,rows){
   const children=rows.flatMap(([label,value])=>{
@@ -64,13 +66,23 @@ function list(root,items,empty){
     li.append(title,meta);return li;
   }));
 }
-function safeLabel(key){return safeTabs.has(key)?key:'overzicht';}
+function safeLabel(key){return safeTabs.has(key)&&(key!=='beheer'||owner())?key:'overzicht';}
 async function tab(){
   const selected=safeLabel(location.hash.slice(1));
   for(const a of nav)a.getAttribute('data-tab')===selected?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
   for(const panel of panels)panel.hidden=panel.dataset.panel!==selected;
   if(!currentId)return;
   const generation=setupGeneration,uid=currentId;
+  if(selected!=='beheer'&&adminDispose){adminDispose();adminDispose=null;}
+  if(selected==='beheer'&&owner()&&!adminDispose&&!adminPending){
+    adminPending=true;
+    try{
+      const {mountWorkspaceAdmin}=await import('./assets/studio-owner-admin.mjs');
+      if(generation!==setupGeneration||safeLabel(location.hash.slice(1))!=='beheer')return;
+      adminDispose=mountWorkspaceAdmin($('account-admin-root'),{db,auth,firestore,uid});
+    }catch{if(generation===setupGeneration)$('account-admin-root').textContent='Beheer kon niet laden.';}
+    finally{if(generation===setupGeneration)adminPending=false;}
+  }
   if(selected==='muziekdrive'&&!driveDispose&&!drivePending){
     drivePending=true;
     try{
@@ -95,6 +107,7 @@ function resetAccount(){
   setupGeneration++;
   hooks.forEach(unsubscribe=>unsubscribe());hooks=[];
   network?.dispose();network=null;networkPending=false;
+  adminDispose?.();adminDispose=null;adminPending=false;verifiedOwner=false;$('account-admin-nav').hidden=true;$('account-admin-root').replaceChildren();
   driveDispose?.();driveDispose=null;drivePending=false;
   $('music-drive-root').textContent='Muziekdrive laden…';$('artist-network-root').textContent='Netwerk laden…';
   $('account-project-list').replaceChildren();$('account-preset-list').replaceChildren();
@@ -110,6 +123,12 @@ onAuthStateChanged(auth,user=>{
   currentUser=user;currentId=user.uid;
   const uid=user.uid,generation=setupGeneration;
   const same=()=>generation===setupGeneration&&auth.currentUser?.uid===uid;
+  if(user.email==='info@jamaldrenthe.com'&&user.emailVerified){
+    void user.getIdTokenResult().then(token=>{
+      if(!same()||!isVerifiedStudioOwner(token))return;
+      verifiedOwner=true;$('account-admin-nav').hidden=false;displayProfile();void tab();
+    }).catch(()=>{});
+  }
   let vocal=[],mix=[],vocalLoaded=false,mixLoaded=false;
   const syncLists=()=>{
     if(!same())return;
