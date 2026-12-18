@@ -1,3 +1,4 @@
+import { studioFirebaseConfig } from './studio-firebase-config.js';
 /* ==========================================================================
    Studio 285 — Firebase Auth & Username Sync (Project: jd-studio-285)
    - Live username availability check against Firestore /usernames/{username}
@@ -21,12 +22,7 @@ const USERNAME_DOMAIN = 'users.studio285.app';
 const USERNAME_REGEX = /^[a-z0-9._-]{3,24}$/;
 
 // Existing Studio 285 Firebase browser config (project: jd-studio-285)
-const app = initializeApp({
-  apiKey: 'AIzaSyAYYWkMcdKWkXwig1dAqnU1UGqp3pNJK1M',
-  authDomain: 'jd-studio-285.firebaseapp.com',
-  projectId: 'jd-studio-285',
-  appId: '1:52725920094:web:12a0436da7e1be2bc95fcf',
-});
+const app = initializeApp(studioFirebaseConfig);
 
 const auth = getAuth(app);
 const db = getFirestore(app);
