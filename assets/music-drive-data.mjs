@@ -80,6 +80,9 @@ export function readMusicDrive(data) {
 }
 
 export function changeMusicDrive(current, action) {
+  if (typeof action?.expectedRevision === 'number' && action.expectedRevision !== current.revision) {
+    throw new Error('Conflict: je muziekbibliotheek is intussen in een andere sessie gewijzigd. Bekijk de nieuwste versie en probeer opnieuw.');
+  }
   let items = current.items.map(item => ({ ...item }));
   const existing = items.find(item => item.id === action.id);
   if (!ID.test(action.id)) throw new Error('Ongeldig bibliotheekonderdeel.');

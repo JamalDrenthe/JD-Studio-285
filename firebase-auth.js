@@ -405,12 +405,12 @@ if (googleButton) {
     googleButton.disabled = true;
     status.textContent = 'Google openen…';
     try {
+      if (!document.getElementById('login-remember')?.checked) {
+        await setPersistence(auth, browserSessionPersistence);
+      }
       const provider = new GoogleAuthProvider();
       provider.setCustomParameters({prompt:'select_account'});
       await signInWithPopup(auth, provider);
-      if (!document.getElementById('login-remember')?.checked) {
-        try { await setPersistence(auth, browserSessionPersistence); } catch { /* sign-in already succeeded */ }
-      }
       location.assign(new URL('account.html', location.href).href);
     } catch (error) {
       status.textContent = error?.code === 'auth/popup-blocked'

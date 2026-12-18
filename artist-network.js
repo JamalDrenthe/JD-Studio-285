@@ -279,8 +279,7 @@ export function mountArtistNetwork(root, { db, uid, firestore: f, approved = fal
           });
           like.setAttribute('aria-pressed', 'false');
           actions.append(like);
-          // Initially hydrate only the newest six to bound feed-read amplification.
-          if (index < 6) void refreshLikes(like, post.id);
+          void refreshLikes(like, post.id);
           if (post.alias === profile.alias) actions.append(deleteAction('Eigen bericht verwijderen', async () => {
             await f.deleteDoc(refs.post(post.id)); inform('Bericht verwijderd.');
           }));
