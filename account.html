@@ -42,6 +42,7 @@
           <a href="#instellingen" data-tab="instellingen">Instellingen</a>
           <a href="#beveiliging" data-tab="beveiliging">Beveiliging</a>
           <a href="#support" data-tab="support">Support</a>
+          <a href="#beheer" data-tab="beheer" id="account-admin-nav" hidden>Beheer</a>
         </nav>
         <button type="button" id="account-signout" class="quiet">Uitloggen</button>
       </aside>
@@ -96,11 +97,12 @@
           <p>Google accounts beheren hun aanmelding bij Google. Wachtwoorden en API sleutels zijn hier niet zichtbaar.</p>
           <a href="https://studio.jamaldrenthe.com/?production" class="action">Open Co-Pilot instellingen in Studio ↗</a>
         </section>
+        <section data-panel="beheer" hidden><div id="account-admin-root" class="card"></div></section>
         <section data-panel="support" class="card" hidden><h2>Hulp nodig?</h2>
           <p>Vragen over toegang of betalen? Neem contact op met Studio 285.</p><a href="contact.html" class="primary">Contact opnemen</a></section>
       </div>
     </div>
   </main>
-  <script type="module" src="account.js"></script>
+  <script type="module" src="account.js?v=2"></script>
 </body>
 </html>
