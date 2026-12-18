@@ -9,6 +9,10 @@ import { studioFirebaseConfig } from './studio-firebase-config.js';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {
   getAuth,
+  GoogleAuthProvider,
+  signInWithPopup,
+  setPersistence,
+  browserSessionPersistence,
   sendPasswordResetEmail,
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import {
@@ -388,4 +392,31 @@ if (resetForm) {
 // Enable submission only after Firebase and every event handler have loaded.
 for (const form of [signupForm, loginForm, resetForm]) {
   if (form) form.querySelector('button[type="submit"]').disabled = false;
+}
+
+
+// Google uses the existing Firebase project and a first-party auth session on
+// this domain. No provider token or credentials are placed into the URL.
+const googleButton = document.getElementById('login-google');
+if (googleButton) {
+  googleButton.disabled = false;
+  googleButton.addEventListener('click', async () => {
+    const status = document.getElementById('login-google-status');
+    googleButton.disabled = true;
+    status.textContent = 'Google openen…';
+    try {
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({prompt:'select_account'});
+      await signInWithPopup(auth, provider);
+      if (!document.getElementById('login-remember')?.checked) {
+        try { await setPersistence(auth, browserSessionPersistence); } catch { /* sign-in already succeeded */ }
+      }
+      location.assign(new URL('account.html', location.href).href);
+    } catch (error) {
+      status.textContent = error?.code === 'auth/popup-blocked'
+        ? 'Je browser blokkeerde het Google venster. Sta pop-ups toe en probeer opnieuw.'
+        : error?.code === 'auth/popup-closed-by-user' ? 'Google aanmelden geannuleerd.' : 'Google aanmelden is niet gelukt. Probeer opnieuw.';
+      googleButton.disabled = false;
+    }
+  });
 }

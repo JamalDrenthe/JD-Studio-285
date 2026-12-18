@@ -1,5 +1,5 @@
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
-import {getAuth,browserLocalPersistence,browserSessionPersistence,setPersistence,onAuthStateChanged,GoogleAuthProvider,signInWithEmailAndPassword,signInWithPopup,signOut} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+import {getAuth,browserSessionPersistence,setPersistence,onAuthStateChanged,GoogleAuthProvider,signInWithEmailAndPassword,signInWithPopup,signOut} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import * as firestore from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 import {studioFirebaseConfig} from './studio-firebase-config.js';
 
@@ -148,7 +148,7 @@ login.addEventListener('submit',async e=>{
 });
 $('account-google').addEventListener('click',async e=>{
   const button=e.currentTarget;button.disabled=true;say('Google openen…');
-  try{await setPersistence(auth,browserLocalPersistence);await signInWithPopup(auth,new GoogleAuthProvider());}
+  try{const provider=new GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});await signInWithPopup(auth,provider);}
   catch{say('Google aanmelden is niet gelukt. Controleer of pop-ups toegestaan zijn en probeer opnieuw.',true);}
   finally{button.disabled=false;}
 });
