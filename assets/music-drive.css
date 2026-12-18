@@ -1,0 +1,74 @@
+.music-drive {
+  --drive-line: #28374a;
+  --drive-muted: #a7b9cc;
+  --drive-ink: #e8f0f9;
+  --drive-accent: #65e9cd;
+  min-width: 0;
+  display: grid;
+  gap: 1rem;
+  color: var(--drive-ink);
+}
+.music-drive *, .music-drive *::before, .music-drive *::after { box-sizing: border-box; }
+.music-drive h2, .music-drive h3, .music-drive p { margin: 0; }
+.music-drive h2 { font-size: clamp(1.35rem, 3vw, 1.8rem); letter-spacing: -.025em; }
+.music-drive h3 { font-size: 1rem; }
+.music-drive p { color: var(--drive-muted); overflow-wrap: anywhere; }
+.music-drive-heading, .music-drive-toolbar, .music-drive-breadcrumbs, .music-drive-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .55rem;
+}
+.music-drive-heading { justify-content: space-between; gap: .9rem; }
+.music-drive-heading > div { display: grid; gap: .35rem; }
+.music-drive-state { font-size: .82rem; padding: .3rem .6rem; border: 1px solid var(--drive-line); border-radius: .65rem; }
+.music-drive-state[data-error] { color: #ffabb7; border-color: #784b57; }
+.music-drive button, .music-drive input, .music-drive select, .music-drive textarea {
+  min-height: 44px;
+  max-width: 100%;
+  border-radius: .7rem;
+  border: 1px solid var(--drive-line);
+  background: #101926;
+  color: var(--drive-ink);
+  padding: .45rem .7rem;
+  font: inherit;
+}
+.music-drive button { cursor: pointer; white-space: normal; }
+.music-drive button:enabled:hover { background: #1b2c40; }
+.music-drive button:disabled { opacity: .53; cursor: not-allowed; }
+.music-drive button:focus-visible, .music-drive :is(input, select, textarea, a, summary):focus-visible {
+  outline: 2px solid var(--drive-accent);
+  outline-offset: 2px;
+}
+.music-drive button.music-drive-primary { background: var(--drive-accent); border-color: transparent; color: #092238; font-weight: 650; }
+.music-drive button.music-drive-primary:enabled:hover { background: #b6fae9; }
+.music-drive-search { min-width: 10rem; flex: 1 1 16rem; }
+.music-drive-breadcrumbs button { min-height: 35px; text-align: left; }
+.music-drive-breadcrumbs button[aria-current] { color: var(--drive-accent); }
+.music-drive-separator { color: var(--drive-muted); }
+.music-drive-list { display: grid; gap: .65rem; }
+.music-drive-item, .music-drive-editor, .music-drive-empty {
+  background: #111a26;
+  border: 1px solid var(--drive-line);
+  border-radius: .9rem;
+  padding: .9rem;
+}
+.music-drive-item { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+.music-drive-item-label { min-width: 0; display: grid; gap: .3rem; }
+.music-drive-item-label h3 { overflow-wrap: anywhere; }
+.music-drive-kind { color: var(--drive-accent); font-size: .66rem; letter-spacing: .13em; }
+.music-drive button.music-drive-name { text-align: left; background: transparent; border-color: transparent; padding-left: 0; min-height: 35px; font-size: 1rem; font-weight: 650; overflow-wrap: anywhere; }
+.music-drive-notes { max-width: 50rem; color: var(--drive-muted); font-size: .85rem; }
+.music-drive-notes summary { cursor: pointer; }
+.music-drive-notes p { margin: .4rem 0; white-space: pre-wrap; }
+.music-drive-notes a { color: var(--drive-accent); }
+.music-drive-editor { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .65rem; }
+.music-drive-editor h3, .music-drive-editor .music-drive-actions, .music-drive-editor .music-drive-field:has(textarea) { grid-column: 1 / -1; }
+.music-drive-field { display: grid; gap: .25rem; font-size: .86rem; color: var(--drive-muted); }
+.music-drive-field textarea { resize: vertical; }
+.music-drive-edit:empty { display: none; }
+@media (max-width: 560px) {
+  .music-drive-item { flex-direction: column; gap: .6rem; }
+  .music-drive-actions button { min-height: 44px; }
+  .music-drive-toolbar button { flex: 1 1 auto; }
+}

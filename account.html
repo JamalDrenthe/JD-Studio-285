@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="color-scheme" content="dark">
+  <title>Mijn account · JD Studio 285</title>
+  <link rel="stylesheet" href="account.css">
+  <link rel="stylesheet" href="assets/music-drive.css">
+  <link rel="stylesheet" href="artist-network.css">
+</head>
+<body>
+  <header class="account-header">
+    <a class="brand" href="index.html"><span class="brand-mark">JD</span> Studio 285</a>
+    <a class="action" href="https://studio.jamaldrenthe.com/">Naar de studio <span aria-hidden="true">↗</span></a>
+  </header>
+  <main>
+    <section id="signed-out" class="auth-card card" hidden>
+      <p class="eyebrow">Jouw Studio account</p>
+      <h1>Je werkruimte openen</h1>
+      <p>Meld je aan met hetzelfde account als in Vocal Studio en Production.</p>
+      <form id="account-login">
+        <label>Gebruikersnaam of e-mailadres<input name="identity" autocomplete="username" required maxlength="254"></label>
+        <label>Wachtwoord<input name="password" type="password" autocomplete="current-password" required maxlength="256"></label>
+        <button class="primary" type="submit">Inloggen</button>
+      </form>
+      <button id="account-google" type="button" class="action">Verder met Google</button>
+      <p><a href="aanmelden.html">Account aanvragen</a> · <a href="inloggen.html">Wachtwoord vergeten</a></p>
+    </section>
+    <p id="account-status" role="status">Account laden…</p>
+    <div id="account-app" class="account-layout" hidden>
+      <aside class="account-sidebar">
+        <p class="eyebrow">Werkruimte</p>
+        <nav id="account-nav" aria-label="Accountmenu">
+          <a href="#overzicht" data-tab="overzicht">Overzicht</a>
+          <a href="#muziekdrive" data-tab="muziekdrive">Muziekdrive</a>
+          <a href="#netwerk" data-tab="netwerk">Artiestennetwerk</a>
+          <a href="#projecten" data-tab="projecten">Projecten</a>
+          <a href="#presets" data-tab="presets">Presets</a>
+          <a href="#abonnement" data-tab="abonnement">Abonnement</a>
+          <a href="#instellingen" data-tab="instellingen">Instellingen</a>
+          <a href="#beveiliging" data-tab="beveiliging">Beveiliging</a>
+          <a href="#support" data-tab="support">Support</a>
+        </nav>
+        <button type="button" id="account-signout" class="quiet">Uitloggen</button>
+      </aside>
+      <div class="content">
+        <header class="account-hero">
+          <div><p class="eyebrow">Studio account</p><h1 id="account-greeting">Jouw werkruimte</h1>
+          <p>Je muziek, sessies en connecties op één plek.</p></div>
+          <div class="hero-actions"><a class="action" href="https://studio.jamaldrenthe.com/?production">Importeren in Production ↗</a>
+            <a class="primary" href="https://studio.jamaldrenthe.com/">Naar Vocal Studio ↗</a></div>
+        </header>
+        <section data-panel="overzicht">
+          <div class="cards">
+            <section class="card"><h2>Vocal projecten</h2><strong id="account-project-count">Laden…</strong><p>Recente cloudopslag, geen lokale bestanden.</p></section>
+            <section class="card"><h2>Presets</h2><strong id="account-preset-count">Laden…</strong><p>Recente presets van je Studio account.</p></section>
+            <section class="card"><h2>Abonnement</h2><strong id="account-plan">Laden…</strong><p><a href="#abonnement">Bekijk abonnement</a></p></section>
+          </div>
+          <div class="cards bottom">
+            <section class="card"><p class="eyebrow">Alleen voor jou</p><h2>Jouw muziekdrive</h2><p>Orden informatie en links per track, release of samenwerking. Mappen blijven privé.</p><a href="#muziekdrive" class="action">Open muziekdrive</a></section>
+            <section class="card"><p class="eyebrow">Voor Studio leden</p><h2>Artiestennetwerk</h2><p>Kies een artiestennaam en bepaal zelf wat je in de feed deelt. Je drive verschijnt daar niet automatisch.</p><a href="#netwerk" class="action">Bekijk netwerk</a></section>
+          </div>
+        </section>
+        <section data-panel="muziekdrive" hidden><div id="music-drive-root" class="card module"><p>Muziekdrive laden…</p></div></section>
+        <section data-panel="netwerk" hidden><div id="artist-network-root" class="card module"><p>Netwerk laden…</p></div></section>
+        <section data-panel="projecten" class="card" hidden>
+          <h2>Vocal projecten in de cloud</h2><p>Hier zie je sessies die in Vocal Studio in je account zijn opgeslagen. Open Vocal Studio om ze te laden of verder te bewerken.</p>
+          <ul id="account-project-list" class="data-list"></ul><a href="https://studio.jamaldrenthe.com/" class="action">Open Vocal Studio ↗</a>
+        </section>
+        <section data-panel="presets" class="card" hidden>
+          <h2>Studio presets</h2><p>Mix presets en Vocal presets die onder dit account in de cloud zijn opgeslagen.</p>
+          <ul id="account-preset-list" class="data-list"></ul><a href="https://studio.jamaldrenthe.com/" class="action">Open Studio ↗</a>
+        </section>
+        <section data-panel="abonnement" class="card" hidden>
+          <h2>Abonnement &amp; toegang</h2><dl id="account-billing" class="facts"></dl>
+          <a class="action" href="prijzen.html">Bekijk de pakketten</a>
+          <p>Facturen en planwijzigingen lopen via Studio. Dit scherm incasseert niets.</p>
+        </section>
+        <section data-panel="instellingen" class="card" hidden>
+          <h2>Accountinstellingen</h2>
+          <p id="account-profile-note">Profielgegevens zijn privé. Je artiestenprofiel voor de feed beheer je onder Artiestennetwerk.</p>
+          <form id="account-profile" hidden>
+            <div class="form-grid">
+              <label>Voornaam<input name="firstName" required maxlength="80"></label>
+              <label>Achternaam<input name="lastName" required maxlength="80"></label>
+              <label>Artiestennaam (privé)<input name="artistName" maxlength="80"></label>
+              <label>Telefoon (privé)<input name="phone" type="tel" maxlength="40"></label>
+            </div>
+            <button type="submit" class="primary">Instellingen opslaan</button>
+          </form>
+        </section>
+        <section data-panel="beveiliging" class="card" hidden>
+          <h2>Beveiliging</h2><dl id="account-security" class="facts"></dl>
+          <p>Google accounts beheren hun aanmelding bij Google. Wachtwoorden en API sleutels zijn hier niet zichtbaar.</p>
+          <a href="https://studio.jamaldrenthe.com/?production" class="action">Open Co-Pilot instellingen in Studio ↗</a>
+        </section>
+        <section data-panel="support" class="card" hidden><h2>Hulp nodig?</h2>
+          <p>Vragen over toegang of betalen? Neem contact op met Studio 285.</p><a href="contact.html" class="primary">Contact opnemen</a></section>
+      </div>
+    </div>
+  </main>
+  <script type="module" src="account.js"></script>
+</body>
+</html>

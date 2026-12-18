@@ -1,0 +1,81 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {readFile} from 'node:fs/promises';
+import {createRequire} from 'node:module';
+import path from 'node:path';
+const require=createRequire(import.meta.url);
+const {chromium}=require(process.env.PLAYWRIGHT_CORE||'playwright-core');
+const root=process.cwd();
+const appMock='export const initializeApp = cfg => {if(cfg.projectId!=="jd-studio-285")throw Error("wrong project");return cfg};';
+const authMock=`
+const obj={currentUser:sessionStorage.getItem('signed-in')?{uid:'fixture-user',displayName:'Fixture',email:'fixture@example.test',providerData:[{providerId:'google.com'}]}:null};
+let cb;export const getAuth=()=>obj;
+export const browserSessionPersistence={};
+export const setPersistence=async()=>{};
+export const onAuthStateChanged=(a,fn)=>{cb=fn; fn(a.currentUser);return ()=>{}};
+export class GoogleAuthProvider {setCustomParameters(){}}
+export const signInWithPopup=async()=>{sessionStorage.setItem('signed-in','yes');obj.currentUser={uid:'fixture-user',displayName:'Fixture',email:'fixture@example.test',providerData:[{providerId:'google.com'}]};cb?.(obj.currentUser);return {user:obj.currentUser}};
+export const signInWithEmailAndPassword=signInWithPopup;
+export const sendPasswordResetEmail=async()=>{};
+export const signOut=async()=>{sessionStorage.removeItem('signed-in');obj.currentUser=null;cb?.(null)};
+`;
+const firestoreMock=`
+export const getFirestore=()=>({});
+export const doc=(_db,...path)=>path.join('/');
+export const collection=doc;
+export const orderBy=()=>{};export const limit=()=>{};
+export const query=(ref)=>ref;
+export const serverTimestamp=()=>Date.now();
+const t={toDate:()=>new Date('2031-02-12'),toMillis:()=>Date.parse('2031-02-12')};
+export const getDoc=async()=>({data:()=>undefined,exists:()=>false});
+export const onSnapshot=(ref,cb,listener)=>{if(typeof cb!=='function')cb=listener;
+  if(ref.startsWith('studioUsers/')&&!ref.startsWith('studioUsers/fixture-user/'))throw Error('wrong UID');
+  if(ref.endsWith('/profile/account'))cb({data:()=>({firstName:'Luna',lastName:'Solis',artistName:'Luna',plan:'studio',email:'contact@example.test'})});
+  else if(ref.endsWith('/access/membership'))cb({data:()=>({decision:'approved',plan:'pro',subscription:'active',expiresAt:t})});
+  else if(ref.endsWith('/vocalV2'))cb({docs:[{data:()=>({name:'<b>Vocal titel</b>',kind:'session',createdAt:t})}]});
+  else if(ref.endsWith('/mixPresets'))cb({docs:[{data:()=>({name:'Mijn Vocal EQ',createdAt:t})}]});
+  else cb({docs:[],data:()=>undefined,exists:()=>false,metadata:{fromCache:false}});
+  return ()=>{};
+};
+export const runTransaction=async()=>{};
+export const updateDoc=async(ref,data)=>{if(!ref.endsWith('/profile/account')||data.plan)throw Error('not allowed')};
+`;
+const content={'.html':'text/html','.js':'application/javascript','.mjs':'application/javascript','.css':'text/css'};
+test('mobile account dashboard signs in on the same Firebase project, lists private cloud data and signs out',{timeout:30000},async()=>{
+ const server=createServer(async(req,res)=>{
+   const p=path.resolve(root,'.'+new URL(req.url,'http://local').pathname);
+   if(!p.startsWith(root+'/')){res.writeHead(404).end();return;}
+   try{const data=await readFile(p);res.writeHead(200,{'Content-Type':content[path.extname(p)]||'application/octet-stream'}).end(data);}catch{res.writeHead(404).end();}
+ });
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ let browser;
+ try{
+  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--mute-audio']});
+  const page=await browser.newPage({viewport:{width:375,height:844}});
+  page.setDefaultTimeout(6000); page.on('pageerror',error=>console.error('page error:',error.message));
+  await page.route('https://www.gstatic.com/firebasejs/**',r=>r.fulfill({contentType:'application/javascript',headers:{'Access-Control-Allow-Origin':'*'},body:r.request().url().includes('firebase-auth')?authMock:r.request().url().includes('firebase-app')?appMock:firestoreMock}));
+  const origin='http://127.0.0.1:'+server.address().port;
+  const btn=name=>page.getByRole('button',{name,exact:true});
+  await page.goto(origin+'/inloggen.html');
+  await btn('Inloggen met Google').click();
+  await page.waitForURL('**/account.html');
+  await page.getByText('Welkom, Luna',{exact:true}).waitFor();
+  assert.equal(await page.locator('#account-plan').innerText(),'Pro');
+  await page.getByRole('link',{name:'Projecten',exact:true}).click();
+  assert.equal(await page.locator('#account-project-list strong').innerText(),'<b>Vocal titel</b>');
+  assert.equal(await page.locator('#account-project-list b').count(),0);
+  await page.getByRole('link',{name:'Presets',exact:true}).click();
+  await page.getByText('Mijn Vocal EQ',{exact:true}).waitFor();
+  await page.getByRole('link',{name:'Muziekdrive',exact:true}).click();
+  await page.getByRole('heading',{name:'Music Drive'}).waitFor();
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await page.getByRole('link',{name:'Instellingen',exact:true}).click();
+  await page.getByLabel('Voornaam').fill('Luna gewijzigd');
+  await btn('Instellingen opslaan').click();
+  await page.getByText('Je profiel is opgeslagen.',{exact:true}).waitFor();
+  await btn('Uitloggen').click();
+  await page.getByRole('heading',{name:'Je werkruimte openen'}).waitFor();
+  assert.equal(await page.locator('#account-project-list').innerText(),'');
+ }finally{await browser?.close();await new Promise(r=>server.close(r));}
+});
