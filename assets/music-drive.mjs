@@ -109,6 +109,7 @@ export function mountMusicDrive(root, { db, uid, firestore: fb, onChange = () =>
     } finally {
       pending = false;
       if (active && active === editor) for (const control of active.elements) control.disabled = false;
+      if (alive) render();
     }
   }
 
