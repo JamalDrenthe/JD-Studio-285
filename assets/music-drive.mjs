@@ -48,20 +48,24 @@ function errorText(error) {
  * Pass the current authenticated UID and the Firebase modular Firestore SDK for this db.
  * onChange receives current counts only; returns a cleanup function for account changes/unmount.
  */
-export function mountMusicDrive(root, { db, uid, firestore: fb, onChange = () => {} }) {
+export function mountMusicDrive(root, { db, uid, firestore: fb, canWrite = true, onChange = () => {} }) {
   root.replaceChildren();
-  if (!uid) { root.append(node('p', 'music-drive-state', 'Log in om je muziekbibliotheek te openen.')); return () => {}; }
+  if (!uid) { root.append(node('p', 'music-drive-state', 'Log in om je muziekbibliotheek te openen.')); return { dispose: () => {}, setCanWrite: () => {} }; }
   if (!fb?.onSnapshot || !fb?.runTransaction) {
     root.append(node('p', 'music-drive-state', 'De live Firestore verbinding is niet beschikbaar.'));
-    return () => {};
+    return { dispose: () => {}, setCanWrite: () => {} };
   }
   const ref = fb.doc(db, 'studioUsers', uid, 'musicDrive', 'library');
-  let alive = true, loaded = false, writable = false, pending = false;
+  let alive = true, loaded = false, online = false, allowedWrite = Boolean(canWrite), pending = false;
+  const isWritable = () => online && allowedWrite;
   let parent = null, current = { revision: 0, items: [] }, editor, restore;
   const panel = node('section', 'music-drive');
   const header = node('div', 'music-drive-heading');
   const heading = node('div');
-  heading.append(node('h2', '', 'Music Drive'), node('p', '', 'Je privémappen en muziekkaarten, gesynchroniseerd met je Studio account.'));
+  heading.append(
+    node('h2', '', 'Music Drive'),
+    node('p', '', 'Je privémappen en muziekreferenties (metadata + optionele HTTPS-link). Ruwe audiobestanden worden hier niet geüpload; privégegevens blijven altijd alleen van jou.')
+  );
   const status = node('p', 'music-drive-state', 'Muziekbibliotheek ophalen…');
   status.setAttribute('role', 'status');
   header.append(heading, status);
@@ -81,12 +85,19 @@ export function mountMusicDrive(root, { db, uid, firestore: fb, onChange = () =>
   root.append(panel);
   filter.addEventListener('input', render);
 
+  function syncStatusText() {
+    if (!loaded) return;
+    status.removeAttribute('data-error');
+    if (!online) status.textContent = 'Offline weergave · alleen lezen';
+    else if (!allowedWrite) status.textContent = 'Alleen lezen · actief Studio abonnement vereist om te wijzigen';
+    else status.textContent = 'Gesynchroniseerd';
+  }
   function mutationError(error) {
     status.textContent = errorText(error);
     status.dataset.error = 'true';
   }
   async function change(action) {
-    if (pending || !writable) return false;
+    if (pending || !isWritable()) return false;
     pending = true;
     const active = editor;
     if (active) for (const control of active.elements) control.disabled = true;
@@ -121,12 +132,13 @@ export function mountMusicDrive(root, { db, uid, firestore: fb, onChange = () =>
   }
 
   function edit(type, item) {
-    if (!writable || pending) return;
+    if (!isWritable() || pending) return;
     if (editor) clearEditor();
     restore = document.activeElement;
+    const baseRevision = current.revision;
     const form = node('form', 'music-drive-editor');
     editor = form;
-    const title = type === 'folder' ? 'Map' : 'Muziekkaart';
+    const title = type === 'folder' ? 'Map' : 'Muziekreferentie';
     form.append(node('h3', '', item ? title + ' bewerken' : title + ' toevoegen'));
     field(form, 'Naam', 'name', item?.name, { required: true, maxLength: 100 });
     const choices = [['', 'Music Drive'], ...current.items.filter(row => row.type === 'folder' &&
@@ -141,7 +153,7 @@ export function mountMusicDrive(root, { db, uid, firestore: fb, onChange = () =>
       field(form, 'Status', 'status', item?.status ?? 'idee', { tag: 'select', choices: Object.entries(stageLabels) });
       field(form, 'Geplande release', 'releaseDate', item?.releaseDate, { type: 'date' });
       field(form, 'ISRC', 'isrc', item?.isrc, { maxLength: 16 });
-      field(form, 'Privélink (HTTPS)', 'link', item?.link, { type: 'url', maxLength: 700 });
+      field(form, 'Privélink (HTTPS-referentie, geen audioupload)', 'link', item?.link, { type: 'url', maxLength: 700 });
       field(form, 'Notities', 'notes', item?.notes, { tag: 'textarea', rows: 4, maxLength: 900 });
     }
     const controls = node('div', 'music-drive-actions');
@@ -152,7 +164,7 @@ export function mountMusicDrive(root, { db, uid, firestore: fb, onChange = () =>
     form.addEventListener('submit', event => {
       event.preventDefault();
       const { parent, ...fields } = Object.fromEntries(new FormData(form));
-      void change({ kind: item ? 'edit' : 'create', id: item?.id ?? id(), type, parent: parent || null, fields });
+      void change({ kind: item ? 'edit' : 'create', id: item?.id ?? id(), type, parent: parent || null, fields, expectedRevision: baseRevision });
     });
     editBox.replaceChildren(form);
     form.elements.namedItem('name')?.focus();
@@ -173,7 +185,8 @@ export function mountMusicDrive(root, { db, uid, firestore: fb, onChange = () =>
       breadcrumbs.append(node('span', 'music-drive-separator', '/'), button(item.name, () => navigate(item.id)));
     }
     breadcrumbs.lastElementChild?.setAttribute('aria-current', 'location');
-    newFolder.disabled = newTrack.disabled = !writable || pending;
+    const writableNow = isWritable();
+    newFolder.disabled = newTrack.disabled = !writableNow || pending;
     const query = filter.value.trim().toLocaleLowerCase('nl');
     const matching = current.items.filter(row => query
       ? [row.name, row.artist, row.notes, row.genre, row.isrc, row.key].filter(Boolean).join(' ').toLocaleLowerCase('nl').includes(query)
@@ -191,14 +204,14 @@ export function mountMusicDrive(root, { db, uid, firestore: fb, onChange = () =>
         info.append(node('span', 'music-drive-kind', 'MAP'), button(row.name, () => navigate(row.id), 'music-drive-name'));
       } else {
         const meta = [row.artist, row.bpm !== null ? row.bpm + ' BPM' : '', row.key, row.genre, stageLabels[row.status]].filter(Boolean).join(' · ');
-        info.append(node('span', 'music-drive-kind', 'MUZIEKKAART'), node('h3', '', row.name), node('p', '', meta));
+        info.append(node('span', 'music-drive-kind', 'MUZIEKREFERENTIE · METADATA'), node('h3', '', row.name), node('p', '', meta));
         const notes = node('details', 'music-drive-notes');
         notes.append(node('summary', '', 'Muziekinformatie'));
         if (row.notes) notes.append(node('p', '', row.notes));
         if (row.isrc) notes.append(node('p', '', 'ISRC: ' + row.isrc));
         if (row.releaseDate) notes.append(node('p', '', 'Release: ' + row.releaseDate));
         if (row.link) {
-          const link = node('a', '', 'Open privélink');
+          const link = node('a', '', 'Open externe privélink');
           link.href = row.link;
           link.target = '_blank';
           link.rel = 'noopener noreferrer';
@@ -210,14 +223,17 @@ export function mountMusicDrive(root, { db, uid, firestore: fb, onChange = () =>
       const actions = node('div', 'music-drive-actions');
       const changeBtn = button('Bewerken / verplaatsen', () => edit(row.type, row));
       const remove = button('Verwijderen', () => {
-        if (window.confirm('Wil je ' + row.name + ' uit je muziekbibliotheek verwijderen?')) {
-          void change({ kind: 'delete', id: row.id });
+        if (window.confirm('Weet je zeker dat je "' + row.name + '" permanent uit je privé Music Drive wilt verwijderen?')) {
+          void change({ kind: 'delete', id: row.id, expectedRevision: current.revision });
         }
       });
-      changeBtn.disabled = !writable || pending;
+      changeBtn.disabled = !writableNow || pending;
       const nonEmpty = row.type === 'folder' && current.items.some(item => item.parent === row.id);
-      remove.disabled = !writable || pending || nonEmpty;
-      if (nonEmpty) remove.title = 'Verplaats eerst de inhoud van deze map.';
+      remove.disabled = !writableNow || pending || nonEmpty;
+      if (nonEmpty) {
+        remove.title = 'Verplaats eerst de inhoud van deze map voordat je de map verwijdert.';
+        info.append(node('small', 'music-drive-hint', 'Bevat nog onderdelen · verplaats eerst de inhoud om deze map te verwijderen.'));
+      }
       actions.append(changeBtn, remove);
       item.append(info, actions);
       list.append(item);
@@ -230,26 +246,30 @@ export function mountMusicDrive(root, { db, uid, firestore: fb, onChange = () =>
     try {
       current = readMusicDrive(snap.exists() ? snap.data() : null);
       loaded = true;
-      writable = !snap.metadata.fromCache;
-      status.removeAttribute('data-error');
-      status.textContent = writable ? 'Gesynchroniseerd' : 'Offline weergave · alleen lezen';
+      online = !snap.metadata.fromCache;
+      syncStatusText();
       render();
       onChange({
         folders: current.items.filter(item => item.type === 'folder').length,
         tracks: current.items.filter(item => item.type === 'track').length,
-        online: writable,
+        online: isWritable(),
       });
     } catch (error) {
-      writable = false;
+      online = false;
       mutationError(error);
       render();
     }
   }, error => {
     if (!alive) return;
-    writable = false;
+    online = false;
     mutationError(error);
     render();
   });
-
-  return () => { alive = false; unsubscribe(); root.replaceChildren(); };
+  return {
+    dispose: () => { alive = false; unsubscribe(); root.replaceChildren(); },
+    setCanWrite: next => {
+      allowedWrite = Boolean(next);
+      if (alive) { syncStatusText(); render(); }
+    },
+  };
 }

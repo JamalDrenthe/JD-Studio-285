@@ -47,3 +47,30 @@ test('does not silently replace corrupt libraries and rejects unsafe external li
   assert.equal(normalizeMusicTrack({ releaseDate: '2028-02-29' }).releaseDate, '2028-02-29');
   assert.equal(normalizeMusicTrack({ status: 'admin' }).status, 'idee');
 });
+
+test('prevents an older session with stale expectedRevision from overwriting newer changes', () => {
+  let state = make(readMusicDrive(), a, 'track', null, { name: 'Versie 1', bpm: 120 });
+  const staleRevision = state.revision; // revision 1
+  // Newer session updates track to revision 2
+  state = changeMusicDrive(state, {
+    kind: 'edit',
+    id: a,
+    parent: null,
+    fields: { name: 'Versie 2 (nieuw)', bpm: 128 },
+    expectedRevision: staleRevision,
+  });
+  assert.equal(state.revision, 2);
+  // Older session tries to save over revision 2 with staleRevision = 1
+  assert.throws(
+    () =>
+      changeMusicDrive(state, {
+        kind: 'edit',
+        id: a,
+        parent: null,
+        fields: { name: 'Oude overschrijving', bpm: 95 },
+        expectedRevision: staleRevision,
+      }),
+    /Conflict/,
+  );
+  assert.equal(state.items[0].name, 'Versie 2 (nieuw)');
+});

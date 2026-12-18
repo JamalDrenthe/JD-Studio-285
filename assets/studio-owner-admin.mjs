@@ -41,23 +41,44 @@ function statusLabel(m){
 }
 const endLabel=x=>ms(x)===null?'Geen einddatum':localDate.format(ms(x)-1);
 export function mountWorkspaceAdmin(root,{db,auth,firestore:f,uid}){
-  let active=true,cursor=null,searchText='',loaded=[],selected=null,loading=false;
+  let active=true,cursor=null,searchText='',statusFilter='all',loaded=[],selected=null,loading=false;
   root.replaceChildren();
   const status=el('p','Aanmeldingen laden…');status.setAttribute('role','status');
   const list=el('ul',undefined,'data-list'),details=el('div'),formHost=el('div');
   const search=el('input');search.type='search';search.placeholder='Zoek onder geladen accounts';search.setAttribute('aria-label','Zoek onder geladen accounts');
+  const filter=select('statusFilter',{
+    all:'Alle statussen',
+    pending:'In afwachting',
+    approved:'Goedgekeurd',
+    rejected:'Afgewezen',
+    active:'Actief abonnement',
+    suspended:'Gepauzeerd',
+    expired:'Verlopen',
+  },'all');
+  filter.setAttribute('aria-label','Filter op status');
   const more=button('Meer accounts',()=>void load(false));more.hidden=true;
   const refresh=button('Vernieuwen',()=>void load(true));
-  const controls=el('div',undefined,'hero-actions');controls.append(search,refresh,more);
+  const controls=el('div',undefined,'hero-actions');controls.append(search,filter,refresh,more);
   root.append(el('p','Alleen geverifieerde Studio beheerder','eyebrow'),el('h2','Beheer'),el('p','Beoordeel aanvragen, wijs pakketten toe en bekijk de geschiedenis. Wijzigingen gelden ook in Vocal Studio en Production.'),controls,status,list,details,formHost);
   const mk=(uid,...p)=>f.doc(db,'studioUsers',uid,...p);
   const guard=async()=>{
     const user=auth.currentUser;
     if(!active||!user||user.uid!==uid||!isVerifiedStudioOwner(await user.getIdTokenResult())||auth.currentUser?.uid!==uid)throw Error('Beheer vereist de geverifieerde eigenaar.');
   };
+  function matchesFilter(entry){
+    const m=entry.membership||{};
+    const isExpired=m.decision==='approved'&&m.subscription==='active'&&(ms(m.expiresAt)??0)<=Date.now();
+    if(statusFilter==='pending')return (m.decision??'pending')==='pending';
+    if(statusFilter==='approved')return m.decision==='approved';
+    if(statusFilter==='rejected')return m.decision==='rejected';
+    if(statusFilter==='active')return m.decision==='approved'&&m.subscription==='active'&&!isExpired;
+    if(statusFilter==='suspended')return m.decision==='approved'&&m.subscription==='suspended';
+    if(statusFilter==='expired')return isExpired;
+    return true;
+  }
   function render(){
     list.replaceChildren();
-    const filtered=loaded.filter(x=>[x.name,x.artist,x.username].some(v=>v.toLowerCase().includes(searchText)));
+    const filtered=loaded.filter(x=>matchesFilter(x)&&[x.name,x.artist,x.username].some(v=>v.toLowerCase().includes(searchText)));
     if(!filtered.length){list.append(el('li',loaded.length?'Geen overeenkomsten in de geladen accounts.':'Geen aanmeldingen gevonden.'));return;}
     for(const entry of filtered){
       const row=el('li'),choose=button(entry.name||entry.username||'Studio account',()=>void edit(entry));
@@ -82,8 +103,14 @@ export function mountWorkspaceAdmin(root,{db,auth,firestore:f,uid}){
     }catch(e){if(active)status.textContent=e instanceof Error?e.message:'Aanmeldingen konden niet laden.';}
     finally{if(active){loading=false;refresh.disabled=false;more.disabled=false;}}
   }
+  function renderDetailsHeader(entry){
+    details.replaceChildren(
+      el('h3',entry.name||entry.username),
+      el('p','Aangevraagd: '+(plans[entry.requested]||'niet bekend')+' · '+statusLabel(entry.membership)+' · '+endLabel(entry.membership?.expiresAt))
+    );
+  }
   async function edit(entry){
-    selected=entry.uid;formHost.replaceChildren();details.replaceChildren(el('h3',entry.name||entry.username),el('p','Aangevraagd: '+(plans[entry.requested]||'niet bekend')+' · '+endLabel(entry.membership?.expiresAt)));
+    selected=entry.uid;formHost.replaceChildren();renderDetailsHeader(entry);
     const m=entry.membership||{};
     const form=el('form'),fields=el('div',undefined,'form-grid'),localStatus=el('p','');localStatus.setAttribute('role','status');
     const decision=select('decision',decisions,m.decision??'pending'),subscription=select('subscription',subscriptions,m.subscription??'none');
@@ -118,7 +145,7 @@ export function mountWorkspaceAdmin(root,{db,auth,firestore:f,uid}){
         const update={...next,expiresAt:next.expiresAt===null?null:f.Timestamp.fromMillis(next.expiresAt),updatedAt:f.serverTimestamp(),updatedBy:uid,auditId:historyRef.id};
         const batch=f.writeBatch(db);batch.set(mk(entry.uid,'access','membership'),update);batch.set(historyRef,update);await batch.commit();
         if(!active||selected!==entry.uid)return;
-        entry.membership={...update};render();localStatus.textContent='Toegang en geschiedenis zijn opgeslagen.';
+        entry.membership={...update};renderDetailsHeader(entry);render();localStatus.textContent='Toegang en geschiedenis zijn opgeslagen.';
         void history();
       }catch{if(active&&selected===entry.uid)localStatus.textContent='Niet opgeslagen. Controleer je beheertoegang en verbinding.';}
       finally{if(active)submit.disabled=false;}
@@ -126,6 +153,7 @@ export function mountWorkspaceAdmin(root,{db,auth,firestore:f,uid}){
     void history();
   }
   search.addEventListener('input',()=>{searchText=search.value.trim().toLowerCase();render();});
+  filter.addEventListener('change',()=>{statusFilter=filter.value;render();});
   void load(true);
   return ()=>{active=false;root.replaceChildren();};
 }
