@@ -5,14 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
   <meta name="color-scheme" content="dark">
-  <title>Mijn account · JD Studio 285</title>
+  <title>Studio OS · JD Studio 285</title>
   <link rel="stylesheet" href="account.css">
   <link rel="stylesheet" href="assets/music-drive.css">
   <link rel="stylesheet" href="artist-network.css">
+  <link rel="stylesheet" href="assets/studio-os.css?v=1">
 </head>
 <body>
   <header class="account-header">
-    <a class="brand" href="index.html"><span class="brand-mark">JD</span> Studio 285</a>
+    <a class="brand" href="index.html"><span class="brand-mark">JD</span><span>Studio 285 <small class="os-brand-tag">STUDIO OS</small></span></a>
     <a class="action" href="https://studio.jamaldrenthe.com/">Naar de studio <span aria-hidden="true">↗</span></a>
   </header>
   <main>
@@ -31,9 +32,12 @@
     <p id="account-status" role="status">Account laden…</p>
     <div id="account-app" class="account-layout" hidden>
       <aside class="account-sidebar">
-        <p class="eyebrow">Werkruimte</p>
+        <p class="eyebrow os-menu-label">Werkruimte</p>
         <nav id="account-nav" aria-label="Accountmenu">
+          <a href="#start" data-tab="start">Studio OS</a>
           <a href="#overzicht" data-tab="overzicht">Overzicht</a>
+          <a href="#voicenote" data-tab="voicenote">VoiceNote</a>
+          <a href="#notities" data-tab="notities">Notities</a>
           <a href="#muziekdrive" data-tab="muziekdrive">Muziekdrive</a>
           <a href="#netwerk" data-tab="netwerk">Artiestennetwerk</a>
           <a href="#projecten" data-tab="projecten">Projecten</a>
@@ -47,13 +51,59 @@
         <button type="button" id="account-signout" class="quiet">Uitloggen</button>
       </aside>
       <div class="content">
+        <div id="os-recording-notice" class="os-recording-notice" hidden role="status">VoiceNote neemt op. <a href="#voicenote">Ga naar de recorder</a></div>
         <header class="account-hero">
           <div><p class="eyebrow">Studio account</p><h1 id="account-greeting">Jouw werkruimte</h1>
           <p>Je muziek, sessies en connecties op één plek.</p></div>
           <div class="hero-actions"><a class="action" href="https://studio.jamaldrenthe.com/?production">Importeren in Production ↗</a>
             <a class="primary" href="https://studio.jamaldrenthe.com/">Naar Vocal Studio ↗</a></div>
         </header>
-        <section data-panel="overzicht">
+        <section data-panel="start" hidden aria-labelledby="os-title">
+          <div class="os-console">
+            <div class="os-console-copy">
+              <p class="os-kicker"><span aria-hidden="true"></span> STUDIO OS <span class="os-console-id" id="os-console-id"></span></p>
+              <h2 id="os-title">Wat wil je doen?</h2>
+              <p id="os-console-advice"></p>
+            </div>
+            <div class="os-console-panel">
+              <div role="group" aria-label="Consoleweergave" class="os-mode">
+                <button type="button" data-os-mode="auto" aria-pressed="true">Auto</button>
+                <button type="button" data-os-mode="handheld" aria-pressed="false">Handheld</button>
+                <button type="button" data-os-mode="booth" aria-pressed="false">Booth</button>
+                <button type="button" data-os-mode="rig" aria-pressed="false">Rig</button>
+              </div>
+              <dl class="os-telemetry">
+                <div><dt>Venster</dt><dd id="os-viewport">Niet gemeten</dd></div>
+                <div><dt>Oriëntatie</dt><dd id="os-orientation">Niet gemeten</dd></div>
+                <div><dt>Bediening</dt><dd id="os-input">Niet gemeten</dd></div>
+                <div><dt>Audio</dt><dd id="os-audio">Niet getest</dd></div>
+              </dl>
+              <div class="os-actions">
+                <button type="button" class="action" id="os-scan">Scan console</button>
+                <button type="button" class="action" id="os-mic-check">Test microfoon</button>
+              </div>
+              <p id="os-scan-status" class="os-inline-status" role="status"></p>
+            </div>
+          </div>
+          <div class="os-section">
+            <h2>Aanbevolen <span id="os-recommended-for"></span></h2>
+            <div class="os-primary-grid" id="os-primary"></div>
+          </div>
+          <div class="os-section">
+            <h2>Overige werkruimtes</h2>
+            <div class="os-secondary-grid" id="os-secondary"></div>
+          </div>
+        </section>
+        <section data-panel="voicenote" class="card module" hidden aria-label="VoiceNote">
+          <p class="eyebrow">Snel vastleggen</p>
+          <div id="os-vn-root"><p>VoiceNote laden…</p></div>
+        </section>
+        <section data-panel="notities" class="card module" hidden aria-labelledby="os-notes-heading">
+          <p class="eyebrow">Schrijfkamer</p><h2 id="os-notes-heading">Notities</h2>
+          <p>Schrijf lyrics, bars of sessieaantekeningen. Deze notities worden in deze browser opgeslagen, niet gesynchroniseerd.</p>
+          <div id="os-notes-root"></div>
+        </section>
+        <section data-panel="overzicht" hidden>
           <div class="cards">
             <section class="card"><h2>Vocal projecten</h2><strong id="account-project-count">Laden…</strong><p>Recente cloudopslag, geen lokale bestanden.</p></section>
             <section class="card"><h2>Presets</h2><strong id="account-preset-count">Laden…</strong><p>Recente presets van je Studio account.</p></section>
@@ -101,8 +151,15 @@
         <section data-panel="support" class="card" hidden><h2>Hulp nodig?</h2>
           <p>Vragen over toegang of betalen? Neem contact op met Studio 285.</p><a href="contact.html" class="primary">Contact opnemen</a></section>
       </div>
+      <nav class="os-dock" aria-label="Snelle studionavigatie">
+        <a href="#start" data-os-dock="start"><span aria-hidden="true">▦</span>Menu</a>
+        <a href="#voicenote" data-os-dock="voicenote"><span aria-hidden="true">●</span>Memo</a>
+        <a href="#notities" data-os-dock="notities"><span aria-hidden="true">≡</span>Notities</a>
+        <a href="#netwerk" data-os-dock="netwerk"><span aria-hidden="true">◎</span>Feed</a>
+        <a href="#overzicht" data-os-dock="overzicht"><span aria-hidden="true">◫</span>Overzicht</a>
+      </nav>
     </div>
   </main>
-  <script type="module" src="account.js?v=2"></script>
+  <script type="module" src="account.js?v=3"></script>
 </body>
 </html>
