@@ -63,9 +63,9 @@ function mapFirebaseError(err) {
     case 'auth/network-request-failed':
       return 'Geen verbinding mogelijk. Controleer je internetverbinding.';
     case 'auth/operation-not-allowed':
-      return 'Inloggen met gebruikersnaam en wachtwoord moet nog geactiveerd worden in het Studio 285 Firebase-project.';
+      return 'Inloggen met gebruikersnaam en wachtwoord moet nog geactiveerd worden in het Studio 285 Firebase project.';
     case 'permission-denied':
-      return 'Firebase-regels voor gebruikersnamen zijn nog niet actief in jd-studio-285.';
+      return 'Firebase regels voor gebruikersnamen zijn nog niet actief in het Studio 285 project.';
     default:
       return 'Er ging iets mis. Probeer het opnieuw.';
   }
@@ -74,7 +74,7 @@ function mapFirebaseError(err) {
 async function checkUsernameAvailability(raw) {
   const username = normalizeUsername(raw);
   if (!username) {
-    return { status: 'empty', username, message: 'Kies een gebruikersnaam (3–24 tekens: letters, cijfers, . _ -).' };
+    return { status: 'empty', username, message: 'Kies een gebruikersnaam van 3 tot 24 tekens: letters, cijfers, punt, streepje of underscore.' };
   }
   if (!isValidUsername(username)) {
     return {
@@ -186,13 +186,13 @@ if (signupForm) {
 
     if (!username) {
       lastCheck = { status: 'empty', username: '' };
-      setStatus('idle', 'Kies een unieke gebruikersnaam — hiermee log je straks in.');
+      setStatus('idle', 'Kies een unieke gebruikersnaam. Hiermee log je straks in.');
       return lastCheck;
     }
 
     if (!isValidUsername(username)) {
       lastCheck = { status: 'invalid', username };
-      setStatus('taken', 'Gebruik 3–24 tekens: alleen letters, cijfers, punt, _ of -.');
+      setStatus('taken', 'Gebruik 3 tot 24 tekens: alleen letters, cijfers, punt, streepje of underscore.');
       return lastCheck;
     }
 

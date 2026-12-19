@@ -62,7 +62,7 @@
       air: 'Fris',
       room: 'Subtiel',
       delay: 'Clean',
-      note: 'Strakke, heldere lead-sound die direct boven elke beat uitkomt.',
+      note: 'Strakke, heldere leadsound die direct boven elke beat uitkomt.',
       points: [
         [0, 138],
         [45, 92],
@@ -81,7 +81,7 @@
       air: 'Helder',
       room: 'Droog',
       delay: 'Minimaal',
-      note: 'Hard, scherp en recht vooruit — elke bar komt direct binnen.',
+      note: 'Hard, scherp en recht vooruit. Elke bar komt direct binnen.',
       points: [
         [0, 144],
         [58, 96],
@@ -119,7 +119,7 @@
       air: 'Helder',
       room: 'Ruim',
       delay: 'Zacht',
-      note: 'Maakt je refrein en dubbels groot en breed zonder je hoofd-vocal weg te drukken.',
+      note: 'Maakt je hook en dubbels groot en breed zonder je hoofdvocal weg te drukken.',
       points: [
         [0, 146],
         [72, 102],
@@ -131,14 +131,14 @@
       ],
     },
     airyAdlibs: {
-      name: 'Airy Ad-libs',
+      name: 'Airy Adlibs',
       lowCut: 'Luchtig',
       body: 'Zwevend',
       presence: 'Fris',
       air: 'Extra',
       room: 'Groot',
       delay: 'Echo',
-      note: 'Luchtige, ruimtelijke energie die je ad-libs laat zweven door de track.',
+      note: 'Luchtige, ruimtelijke energie die je adlibs laat zweven door de track.',
       points: [
         [0, 148],
         [86, 114],

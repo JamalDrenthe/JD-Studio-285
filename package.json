@@ -1,0 +1,16 @@
+{
+  "name": "jd-studio-285",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node --check server.js && node --check script.js && node --check firebase-auth.js",
+    "lint": "node --check server.js && node --check script.js && node --check firebase-auth.js",
+    "test": "node --test server.test.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

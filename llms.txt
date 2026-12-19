@@ -1,19 +1,19 @@
 # JD Studio 285
 
-> Jouw eigen vocal booth en beat-studio op één plek. Neem op, bouw je track en klink direct klaar voor release met Studio 285.
+> Jouw eigen vocal booth en beatstudio op één plek. Record je takes, bouw je sound en drop tracks die direct klaar zijn voor release met Studio 285.
 
 ## Over JD Studio 285
-JD Studio 285 is een browser-gebaseerde muziekproductie- en vocal recording-omgeving door Jamal Drenthe. Artiesten en producers kunnen direct in de browser vocals opnemen met live effecten, beats bouwen en complete tracks mixen en exporteren.
+JD Studio 285 is een browser DAW voor muziekproductie en vocal opnames door Jamal Drenthe. Artiesten en producers recorden direct in de browser vocals met live effecten, bouwen eigen beats en mixen complete tracks klaar voor release.
 
 ## Publieke Pagina's
-- Home: https://studio285.jamaldrenthe.com/
-- Vocal Studio: https://studio285.jamaldrenthe.com/vocal-studio.html
-- Productie: https://studio285.jamaldrenthe.com/productie.html
-- Prijzen: https://studio285.jamaldrenthe.com/prijzen.html
-- Veelgestelde vragen (FAQ): https://studio285.jamaldrenthe.com/faq.html
-- Contact: https://studio285.jamaldrenthe.com/contact.html
-- Aanmelden: https://studio285.jamaldrenthe.com/aanmelden.html
-- Inloggen: https://studio285.jamaldrenthe.com/inloggen.html
+* Home: https://studio285.jamaldrenthe.com/
+* Vocal Studio: https://studio285.jamaldrenthe.com/vocal-studio.html
+* Productie: https://studio285.jamaldrenthe.com/productie.html
+* Prijzen: https://studio285.jamaldrenthe.com/prijzen.html
+* Veelgestelde vragen (FAQ): https://studio285.jamaldrenthe.com/faq.html
+* Contact: https://studio285.jamaldrenthe.com/contact.html
+* Aanmelden: https://studio285.jamaldrenthe.com/aanmelden.html
+* Inloggen: https://studio285.jamaldrenthe.com/inloggen.html
 
 ## Applicatie (DAW)
-- Studio 285 Browser DAW: https://studio.jamaldrenthe.com/
+* Studio 285 Browser DAW: https://studio.jamaldrenthe.com/

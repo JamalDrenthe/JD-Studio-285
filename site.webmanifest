@@ -1,7 +1,7 @@
 {
   "name": "JD Studio 285",
   "short_name": "Studio 285",
-  "description": "Jouw eigen vocal booth en beat-studio op één plek.",
+  "description": "Jouw eigen vocal booth en beatstudio op één plek.",
   "start_url": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
