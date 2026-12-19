@@ -21,6 +21,9 @@ const REQUIRED_FILES = [
   'assets/music-drive-data.mjs',
   'assets/music-drive.css',
   'assets/studio-owner-admin.mjs',
+  'assets/studio-os.mjs',
+  'assets/studio-os.css',
+  'assets/studio-voicenotes.mjs',
   'script.js',
   'styles.css',
 ];
@@ -112,6 +115,9 @@ async function verifyServedRoutesAndHeaders() {
     ['/assets/music-drive-data.mjs', 'application/javascript', 'changeMusicDrive'],
     ['/assets/music-drive.css', 'text/css', 'music-drive'],
     ['/assets/studio-owner-admin.mjs', 'application/javascript', 'mountWorkspaceAdmin'],
+    ['/assets/studio-os.mjs', 'application/javascript', 'mountStudioOS'],
+    ['/assets/studio-os.css', 'text/css', 'os-console'],
+    ['/assets/studio-voicenotes.mjs', 'application/javascript', 'mountVoiceNotes'],
   ];
 
   try {

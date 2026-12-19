@@ -1,3 +1,4 @@
+import {mountStudioOS} from './assets/studio-os.mjs';
 import {isVerifiedStudioOwner} from './assets/studio-owner-admin.mjs';
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {getAuth,browserSessionPersistence,setPersistence,onAuthStateChanged,GoogleAuthProvider,signInWithEmailAndPassword,signInWithPopup,signOut} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
@@ -16,7 +17,7 @@ const storage={starter:'1 GB',pro:'4 GB',studio:'8 GB'};
 const price={starter:'€30 per maand',pro:'€100 per maand',studio:'€200 per maand'};
 let hooks=[],network=null,driveHandle=null,currentId=null,profile=null,profileUpdatedMs=null,access=null,accessLoaded=false,currentUser=null;
 let drivePending=false,networkPending=false,setupGeneration=0,writeBusy=false;
-let verifiedOwner=false,adminDispose=null,adminPending=false;
+let verifiedOwner=false,adminDispose=null,adminPending=false,studioOS=null;
 const own=(uid,...path)=>doc(db,'studioUsers',uid,...path);
 const say=(value='',bad=false)=>{status.textContent=value;status.toggleAttribute('data-error',bad);};
 const dateFormat=new Intl.DateTimeFormat('nl-NL',{dateStyle:'medium',timeZone:'Europe/Amsterdam'});
@@ -78,12 +79,13 @@ function list(root,items,empty,withStudioLink=false){
     return li;
   }));
 }
-function safeLabel(key){return safeTabs.has(key)&&(key!=='beheer'||owner())?key:'overzicht';}
+function safeLabel(key){return safeTabs.has(key)&&(key!=='beheer'||owner())?key:key==='beheer'?'overzicht':'start';}
 async function tab(){
   const selected=safeLabel(location.hash.slice(1));
   for(const a of nav)a.getAttribute('data-tab')===selected?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
   for(const panel of panels)panel.hidden=panel.dataset.panel!==selected;
   if(!currentId)return;
+  studioOS?.select(selected);
   const generation=setupGeneration,uid=currentId;
   if(selected!=='beheer'&&adminDispose){adminDispose();adminDispose=null;}
   if(selected==='beheer'&&owner()&&!adminDispose&&!adminPending){
@@ -117,6 +119,7 @@ async function tab(){
 }
 function resetAccount(){
   setupGeneration++;
+  const osResult=studioOS?.dispose();studioOS=null;
   hooks.forEach(unsubscribe=>unsubscribe());hooks=[];
   network?.dispose();network=null;networkPending=false;
   adminDispose?.();adminDispose=null;adminPending=false;verifiedOwner=false;$('account-admin-nav').hidden=true;$('account-admin-root').replaceChildren();
@@ -127,18 +130,24 @@ function resetAccount(){
   $('account-profile').reset();
   for(const e of $('account-profile').querySelectorAll('input'))delete e.dataset.edited;
   currentUser=null;currentId=null;profile=null;profileUpdatedMs=null;access=null;accessLoaded=false;writeBusy=false;
+  return {wasRecording:Boolean(osResult?.wasRecording)};
 }
 onAuthStateChanged(auth,user=>{
-  resetAccount();
-  signIn.hidden=!!user;dashboard.hidden=!user;say('');
-  if(!user)return;
+  const {wasRecording}=resetAccount();
+  signIn.hidden=!!user;dashboard.hidden=!user;
+  if(!user){
+    say(wasRecording?'Je bent uitgelogd. De actieve VoiceNote-opname is veilig gestopt en de microfoon is vrijgegeven.':'');
+    return;
+  }
+  say('');
   currentUser=user;currentId=user.uid;
+  studioOS=mountStudioOS(dashboard,{uid:user.uid});
   const uid=user.uid,generation=setupGeneration;
   const same=()=>generation===setupGeneration&&auth.currentUser?.uid===uid;
   if(user.email==='info@jamaldrenthe.com'&&user.emailVerified){
     void user.getIdTokenResult().then(token=>{
       if(!same()||!isVerifiedStudioOwner(token))return;
-      verifiedOwner=true;$('account-admin-nav').hidden=false;displayProfile();void tab();
+      verifiedOwner=true;$('account-admin-nav').hidden=false;studioOS?.setOwner?.(true);displayProfile();void tab();
     }).catch(()=>{});
   }
   let vocal=[],mix=[],vocalLoaded=false,mixLoaded=false,vocalFailed=false,mixFailed=false;
