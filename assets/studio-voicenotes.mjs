@@ -3,6 +3,7 @@ const STORE = 'memos';
 const TAGS = ['Hook idee', 'Beat / drum', 'Gesproken memo'];
 const MAX_DURATION_MS = 5 * 60 * 1000;
 const MAX_SIZE = 24 * 1024 * 1024;
+const METER_BARS = 16;
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
 const ICONS = {
@@ -51,6 +52,39 @@ export function formatVoiceSize(bytes) {
 export function voiceFileExtension(mime) {
   return ({ 'audio/mp4': 'm4a', 'audio/x-m4a': 'm4a', 'audio/mpeg': 'mp3', 'audio/ogg': 'ogg',
     'audio/wav': 'wav', 'audio/webm': 'webm', 'video/mp4': 'mp4', 'video/webm': 'webm' })[mime?.toLowerCase().split(';')[0].trim()] || 'audio';
+}
+
+export function computeSignalLevels(samples, barCount = METER_BARS) {
+  const count = Math.max(1, barCount);
+  const bars = new Array(count).fill(0);
+  if (!samples || !samples.length) return { rms: 0, peak: 0, signal: 'silent', bars };
+
+  let sumSq = 0;
+  let peak = 0;
+  for (let i = 0; i < samples.length; i++) {
+    const centered = (samples[i] - 128) / 128;
+    const mag = Math.abs(centered);
+    sumSq += centered * centered;
+    if (mag > peak) peak = mag;
+  }
+  const rms = Math.sqrt(sumSq / samples.length);
+
+  const sliceSize = Math.max(1, Math.floor(samples.length / count));
+  for (let b = 0; b < count; b++) {
+    const start = b * sliceSize;
+    const end = b === count - 1 ? samples.length : Math.min(samples.length, start + sliceSize);
+    let slicePeak = 0;
+    for (let i = start; i < end; i++) {
+      const mag = Math.abs((samples[i] - 128) / 128);
+      if (mag > slicePeak) slicePeak = mag;
+    }
+    bars[b] = slicePeak < 0.012 ? 0 : Number(Math.min(1, Math.pow(slicePeak * 2.2, 0.85)).toFixed(3));
+  }
+
+  const signal = peak < 0.015 && rms < 0.008 ? 'silent'
+    : (peak >= 0.72 || rms >= 0.34) ? 'hot'
+    : 'active';
+  return { rms, peak, signal, bars };
 }
 
 function storage() {
@@ -113,6 +147,14 @@ const STATE_LABELS = {
   error: 'Niet gereed',
 };
 
+const SIGNAL_LABELS = {
+  idle: 'Uit',
+  silent: 'Stil',
+  active: 'Actief',
+  hot: 'Piek',
+  unavailable: 'Live',
+};
+
 export function mountVoiceNotes(root, { uid, onCount, onRecordingChange, onTick } = {}) {
   if (!root || typeof uid !== 'string' || !uid) return () => {};
   let closed = false, db = null, recording = null, state = 'idle', memos = [], selectedTag = TAGS[0], activeFilter = 'Alle';
@@ -132,13 +174,31 @@ export function mountVoiceNotes(root, { uid, onCount, onRecordingChange, onTick 
     element('h2', 'studio-vn-heading', 'VoiceNotes'),
     element('p', 'studio-vn-description', 'Leg een hook, beat of gesproken idee vast. Je opnames blijven in deze browser bij dit Studio account. Download belangrijke opnames als back-up.'),
   );
+  const privacy = element('p', 'studio-vn-privacy');
+  privacy.append(svgIcon('lock'), element('span', '', 'Alleen lokaal in deze browser per account · Geen automatische upload of deling'));
+  head.append(intro, privacy);
 
-  const readout = element('div', 'studio-vn-readout');
+  /* Sculpted JD dark neumorphic recorder stage */
+  const stage = element('div', 'studio-vn-stage');
+
+  /* Recessed OLED telemetry + real-audio waveform bay */
+  const display = element('div', 'studio-vn-display');
+  const displayTop = element('div', 'studio-vn-display-top');
+
   const statePill = element('span', 'studio-vn-state-pill');
   const stateDot = element('span', 'studio-vn-state-dot');
   stateDot.setAttribute('aria-hidden', 'true');
   const stateText = element('span', '', 'Laden');
   statePill.append(stateDot, stateText);
+
+  const signalLamp = element('span', 'studio-vn-signal');
+  signalLamp.dataset.signal = 'idle';
+  const signalDot = element('span', 'studio-vn-signal-dot');
+  signalDot.setAttribute('aria-hidden', 'true');
+  const signalCaption = element('span', 'studio-vn-signal-label', 'Signaal:');
+  const signalText = element('span', 'studio-vn-signal-value', SIGNAL_LABELS.idle);
+  signalLamp.append(signalDot, signalCaption, signalText);
+  displayTop.append(statePill, signalLamp);
 
   const timeRow = element('div', 'studio-vn-time-row');
   const timer = element('output', 'studio-vn-timer', '00:00');
@@ -146,11 +206,37 @@ export function mountVoiceNotes(root, { uid, onCount, onRecordingChange, onTick 
   timer.setAttribute('aria-live', 'off');
   const maxTime = element('span', 'studio-vn-max', '/ 05:00');
   timeRow.append(timer, maxTime);
-  readout.append(statePill, timeRow);
-  head.append(intro, readout);
 
-  const privacy = element('p', 'studio-vn-privacy');
-  privacy.append(svgIcon('lock'), element('span', '', 'Alleen lokaal in deze browser per account · Geen automatische upload of deling'));
+  const meter = element('div', 'studio-vn-meter');
+  meter.setAttribute('aria-hidden', 'true');
+  meter.dataset.live = 'false';
+  meter.dataset.reducedMotion = 'false';
+  const meterBars = Array.from({ length: METER_BARS }, () => {
+    const bar = element('span', 'studio-vn-bar');
+    bar.style.setProperty('--level', '0');
+    meter.append(bar);
+    return bar;
+  });
+
+  display.append(displayTop, timeRow, meter);
+
+  /* Tactile sculpted central Record / Stop well */
+  const transportBay = element('div', 'studio-vn-transport-bay');
+  const transportRing = element('div', 'studio-vn-ring');
+  const record = element('button', 'studio-vn-record');
+  record.type = 'button';
+  record.disabled = true;
+  const recordCore = element('span', 'studio-vn-core');
+  recordCore.setAttribute('aria-hidden', 'true');
+  const recordLabel = element('span', 'studio-vn-record-label', 'Start opname');
+  record.append(recordCore, recordLabel);
+  transportRing.append(record);
+
+  const abortBtn = button('Opname afbreken', 'studio-vn-abort');
+  abortBtn.hidden = true;
+  transportBay.append(transportRing, abortBtn);
+
+  stage.append(display, transportBay);
 
   const tags = element('div', 'studio-vn-tags');
   tags.setAttribute('role', 'group');
@@ -166,7 +252,6 @@ export function mountVoiceNotes(root, { uid, onCount, onRecordingChange, onTick 
     return item;
   });
 
-  const form = element('div', 'studio-vn-form');
   const fields = element('div', 'studio-vn-fields');
   const label = element('label', 'studio-vn-title-label', 'Titel (optioneel)');
   const title = element('input', 'studio-vn-title');
@@ -183,19 +268,11 @@ export function mountVoiceNotes(root, { uid, onCount, onRecordingChange, onTick 
   noteLabel.append(noteInput);
   fields.append(label, noteLabel);
 
-  const transport = element('div', 'studio-vn-transport');
-  const record = button('Start opname', 'studio-vn-record');
-  record.disabled = true;
-  const abortBtn = button('Opname afbreken', 'studio-vn-abort');
-  abortBtn.hidden = true;
-  transport.append(record, abortBtn);
-  form.append(fields, transport);
-
   const feedback = element('p', 'studio-vn-status', 'VoiceNotes laden…');
   feedback.setAttribute('role', 'status');
   feedback.setAttribute('aria-live', 'polite');
 
-  deck.append(head, privacy, tags, form, feedback);
+  deck.append(head, stage, tags, fields, feedback);
 
   const libraryBar = element('div', 'studio-vn-library-bar');
   libraryBar.hidden = true;
@@ -211,11 +288,101 @@ export function mountVoiceNotes(root, { uid, onCount, onRecordingChange, onTick 
   const emptyBox = element('div', 'studio-vn-empty-box');
   emptyBox.hidden = true;
   const emptyTitle = element('p', 'studio-vn-empty', 'Nog geen opnames.');
-  const emptyHint = element('p', 'studio-vn-empty-hint', 'Kies een categorie en klik op Start opname om je microfoon te gebruiken. Je opnames worden alleen lokaal bewaard.');
+  const emptyHint = element('p', 'studio-vn-empty-hint', 'Kies een categorie en druk op Start opname om je microfoon te gebruiken. Je opnames worden alleen lokaal bewaard.');
   emptyBox.append(svgIcon('wave'), emptyTitle, emptyHint);
 
   panel.append(deck, libraryBar, list, emptyBox);
   root.replaceChildren(panel);
+
+  const resetMeter = () => {
+    meter.dataset.live = 'false';
+    meter.dataset.reducedMotion = 'false';
+    signalLamp.dataset.signal = 'idle';
+    signalText.textContent = SIGNAL_LABELS.idle;
+    for (const bar of meterBars) bar.style.setProperty('--level', '0');
+  };
+
+  const applyMeterFrame = (samples, reduced) => {
+    const { signal, bars } = computeSignalLevels(samples, METER_BARS);
+    signalLamp.dataset.signal = signal;
+    signalText.textContent = SIGNAL_LABELS[signal] || SIGNAL_LABELS.silent;
+    for (let i = 0; i < meterBars.length; i++) {
+      // Under reduced motion, show a calm stepped level without rapid wave motion
+      const value = reduced ? (signal === 'hot' ? 0.72 : signal === 'active' ? 0.36 : 0) : bars[i];
+      meterBars[i].style.setProperty('--level', String(value));
+    }
+  };
+
+  const attachLiveMeter = session => {
+    const AudioCtx = globalThis.AudioContext || globalThis.webkitAudioContext;
+    if (!AudioCtx || !session?.stream) {
+      meter.dataset.live = 'false';
+      signalLamp.dataset.signal = 'unavailable';
+      signalText.textContent = SIGNAL_LABELS.unavailable;
+      return;
+    }
+    try {
+      const ctx = new AudioCtx();
+      if (ctx.state === 'suspended') void ctx.resume().catch(() => {});
+      const source = ctx.createMediaStreamSource(session.stream);
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 256;
+      analyser.smoothingTimeConstant = 0.72;
+      source.connect(analyser);
+      session.audioCtx = ctx;
+      session.source = source;
+      session.analyser = analyser;
+
+      const buffer = new Uint8Array(analyser.fftSize);
+      const reduced = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+      meter.dataset.live = 'true';
+      meter.dataset.reducedMotion = String(reduced);
+
+      const sampleOnce = () => {
+        if (closed || recording !== session || state !== 'recording') return;
+        analyser.getByteTimeDomainData(buffer);
+        applyMeterFrame(buffer, reduced);
+      };
+
+      if (reduced) {
+        sampleOnce();
+        session.meterInterval = setInterval(sampleOnce, 350);
+      } else {
+        const tick = () => {
+          if (closed || recording !== session || state !== 'recording') return;
+          sampleOnce();
+          session.rafId = requestAnimationFrame(tick);
+        };
+        session.rafId = requestAnimationFrame(tick);
+      }
+    } catch {
+      meter.dataset.live = 'false';
+      signalLamp.dataset.signal = 'unavailable';
+      signalText.textContent = SIGNAL_LABELS.unavailable;
+    }
+  };
+
+  const detachLiveMeter = session => {
+    if (!session) return;
+    if (session.rafId) {
+      cancelAnimationFrame(session.rafId);
+      session.rafId = null;
+    }
+    if (session.meterInterval) {
+      clearInterval(session.meterInterval);
+      session.meterInterval = null;
+    }
+    try { session.source?.disconnect(); } catch { /* ignore */ }
+    try { session.analyser?.disconnect(); } catch { /* ignore */ }
+    session.source = null;
+    session.analyser = null;
+    if (session.audioCtx) {
+      const ctx = session.audioCtx;
+      session.audioCtx = null;
+      if (ctx.state !== 'closed') void ctx.close?.().catch(() => {});
+    }
+    if (!closed) resetMeter();
+  };
 
   const setStatus = (message, kind = 'info') => {
     if (closed) return;
@@ -238,7 +405,7 @@ export function mountVoiceNotes(root, { uid, onCount, onRecordingChange, onTick 
     stateText.textContent = STATE_LABELS[visualState] || STATE_LABELS.idle;
     const busy = next === 'starting' || next === 'saving';
     record.disabled = unavailable || busy;
-    record.textContent = ({ starting: 'Microfoon openen…', recording: 'Stop opname', saving: 'Opslaan…' })[next] || 'Start opname';
+    recordLabel.textContent = ({ starting: 'Microfoon openen…', recording: 'Stop opname', saving: 'Opslaan…' })[next] || 'Start opname';
     record.dataset.recording = String(next === 'recording');
     abortBtn.hidden = next !== 'recording';
     abortBtn.disabled = next !== 'recording';
@@ -248,11 +415,13 @@ export function mountVoiceNotes(root, { uid, onCount, onRecordingChange, onTick 
     if (next === 'idle') {
       timer.textContent = '00:00';
       onTick?.('00:00');
+      resetMeter();
     }
   };
 
   const goodbye = session => {
     if (session?.interval) clearInterval(session.interval);
+    detachLiveMeter(session);
     if (session?.trackEndedCleanup) {
       session.trackEndedCleanup();
       session.trackEndedCleanup = null;
@@ -428,6 +597,7 @@ export function mountVoiceNotes(root, { uid, onCount, onRecordingChange, onTick 
     session.aborted = aborted;
     session.disconnected = disconnected;
     clearInterval(session.interval);
+    detachLiveMeter(session);
     changeState('saving');
     try {
       if (session.recorder && session.recorder.state !== 'inactive') {
@@ -472,6 +642,7 @@ export function mountVoiceNotes(root, { uid, onCount, onRecordingChange, onTick 
       session.startedAt = performance.now();
       media.start(1000);
       changeState('recording');
+      attachLiveMeter(session);
       setStatus('Opname bezig. Maximaal 5 minuten.', 'recording');
       session.interval = setInterval(() => {
         const elapsed = performance.now() - session.startedAt;
