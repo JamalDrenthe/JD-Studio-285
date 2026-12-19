@@ -119,7 +119,7 @@ async function tab(){
 }
 function resetAccount(){
   setupGeneration++;
-  studioOS?.dispose();studioOS=null;
+  const osResult=studioOS?.dispose();studioOS=null;
   hooks.forEach(unsubscribe=>unsubscribe());hooks=[];
   network?.dispose();network=null;networkPending=false;
   adminDispose?.();adminDispose=null;adminPending=false;verifiedOwner=false;$('account-admin-nav').hidden=true;$('account-admin-root').replaceChildren();
@@ -130,11 +130,16 @@ function resetAccount(){
   $('account-profile').reset();
   for(const e of $('account-profile').querySelectorAll('input'))delete e.dataset.edited;
   currentUser=null;currentId=null;profile=null;profileUpdatedMs=null;access=null;accessLoaded=false;writeBusy=false;
+  return {wasRecording:Boolean(osResult?.wasRecording)};
 }
 onAuthStateChanged(auth,user=>{
-  resetAccount();
-  signIn.hidden=!!user;dashboard.hidden=!user;say('');
-  if(!user)return;
+  const {wasRecording}=resetAccount();
+  signIn.hidden=!!user;dashboard.hidden=!user;
+  if(!user){
+    say(wasRecording?'Je bent uitgelogd. De actieve VoiceNote-opname is veilig gestopt en de microfoon is vrijgegeven.':'');
+    return;
+  }
+  say('');
   currentUser=user;currentId=user.uid;
   studioOS=mountStudioOS(dashboard,{uid:user.uid});
   const uid=user.uid,generation=setupGeneration;
@@ -142,7 +147,7 @@ onAuthStateChanged(auth,user=>{
   if(user.email==='info@jamaldrenthe.com'&&user.emailVerified){
     void user.getIdTokenResult().then(token=>{
       if(!same()||!isVerifiedStudioOwner(token))return;
-      verifiedOwner=true;$('account-admin-nav').hidden=false;displayProfile();void tab();
+      verifiedOwner=true;$('account-admin-nav').hidden=false;studioOS?.setOwner?.(true);displayProfile();void tab();
     }).catch(()=>{});
   }
   let vocal=[],mix=[],vocalLoaded=false,mixLoaded=false,vocalFailed=false,mixFailed=false;
