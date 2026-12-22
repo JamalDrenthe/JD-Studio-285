@@ -23,7 +23,7 @@
     rel="stylesheet"
   />
   <link rel="icon" type="image/png" href="assets/jdlogo-dark-transparent.png" />
-  <link rel="stylesheet" href="styles.css?v=10" />
+  <link rel="stylesheet" href="styles.css?v=11" />
 </head>
 <body>
   <!-- Header -->
@@ -75,6 +75,7 @@
       <a href="index.html" class="is-current" aria-current="page">Home</a>
       <a href="vocal-studio.html">Vocal Studio</a>
       <a href="productie.html">Productie</a>
+      <a href="fx-plugins.html">FX &amp; Plug-Ins</a>
       <a href="prijzen.html">Prijzen</a>
     </nav>
 
@@ -147,7 +148,7 @@
                 id="mode-tab-vocal"
                 class="mode-tab"
                 data-mode="vocal"
-                data-src="assets/studio-285-preview.png"
+                data-src="assets/fx/vocal-studio.webp"
                 data-alt="Studio 285 Vocal Studio"
                 data-status="Vocal Studio"
                 aria-pressed="true"
@@ -159,13 +160,15 @@
                 id="mode-tab-production"
                 class="mode-tab"
                 data-mode="production"
-                data-src="assets/production-preview.png"
+                data-src="assets/fx/production-playlist.webp"
                 data-alt="Studio 285 Productie"
                 data-status="Productie"
                 aria-pressed="false"
               >
                 Productie
               </button>
+              <button type="button" class="mode-tab" data-mode="fx" data-src="assets/fx/49-cymatic-engine.webp" data-alt="Studio 285 Studio Booth, Cymatic Engine 3D Design preview" data-status="FX Studio Booth" aria-pressed="false">FX &amp; Plug-Ins</button>
+              <button type="button" class="mode-tab" data-mode="matrix" data-src="assets/fx/node-matrix-radial.webp" data-alt="Studio 285 Audio Node Matrix" data-status="Node Matrix" aria-pressed="false">Node Matrix</button>
             </div>
 
             <div class="studio-meters">
@@ -179,10 +182,10 @@
           <div class="studio-screen">
             <img
               id="studio-preview-img"
-              src="assets/studio-285-preview.png"
+              src="assets/fx/vocal-studio.webp"
               alt="Studio 285 Vocal Studio"
-              width="1280"
-              height="720"
+              width="1200"
+              height="824"
             />
           </div>
         </div>
@@ -248,10 +251,10 @@
             </div>
             <a href="vocal-studio.html" class="workspace-preview" aria-label="Bekijk Vocal Studio">
               <img
-                src="assets/studio-285-preview.png"
+                src="assets/fx/vocal-studio.webp"
                 alt="Studio 285 Vocal Studio"
-                width="1280"
-                height="720"
+                width="1200"
+                height="824"
               />
             </a>
             <div class="workspace-tags mono">
@@ -271,10 +274,10 @@
             </div>
             <a href="productie.html" class="workspace-preview" aria-label="Bekijk Productie">
               <img
-                src="assets/production-preview.png"
+                src="assets/fx/production-playlist.webp"
                 alt="Studio 285 Productie"
-                width="1280"
-                height="720"
+                width="1200"
+                height="824"
               />
             </a>
             <div class="workspace-tags mono">
@@ -285,6 +288,11 @@
           </article>
         </div>
       </div>
+    </section>
+
+    <section class="section" id="fx-preview">
+      <div class="container"><div class="section-header"><p class="section-label mono">FX VAULT / STUDIO BOOTH</p><h2 class="section-title">63 visuele FX scènes. Eén Studio.</h2><p class="section-desc">Ontdek de 3D- en 4D-weergaven, van Parametric EQ en Compressor tot Cymatic Engine en Audio Node Matrix. Bekijk echte screenshots en uitleg over elke scène en rackkoppeling.</p><a class="btn btn-primary" href="fx-plugins.html">Bekijk alle FX &amp; Plug-Ins</a></div>
+      <div class="workspace-grid"><a class="workspace-preview" href="fx-plugins.html"><img src="assets/fx/49-cymatic-engine.webp" width="1200" height="824" alt="Studio Booth, Cymatic Engine 3D" loading="lazy" decoding="async" /></a><a class="workspace-preview" href="fx-plugins.html"><img src="assets/fx/node-matrix-radial.webp" width="1200" height="824" alt="Audio Node Matrix, Radial catalogus" loading="lazy" decoding="async" /></a></div></div>
     </section>
 
     <!-- 3 Steps -->
@@ -355,6 +363,7 @@
         <span class="brand-wordmark"><span class="brand-studio">STUDIO</span><span class="brand-num">285</span></span>
       </a>
       <div class="footer-meta mono">
+        <a href="fx-plugins.html">FX &amp; Plug-Ins</a>
         <a href="prijzen.html">Prijzen</a>
         <a href="faq.html">FAQ</a>
         <a href="contact.html">Contact</a>
