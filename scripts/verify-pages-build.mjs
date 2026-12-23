@@ -108,7 +108,7 @@ async function verifyServedRoutesAndHeaders() {
     ['/account.js', 'application/javascript', 'studioFirebaseConfig'],
     ['/account.css', 'text/css', 'account'],
     ['/studio-firebase-config.js', 'application/javascript', 'jd-studio-285'],
-    ['/firebase-auth.js', 'application/javascript', 'GoogleAuthProvider'],
+    ['/firebase-auth.js', 'application/javascript', '?hub=1#handoff='],
     ['/artist-network.js', 'application/javascript', 'mountArtistNetwork'],
     ['/artist-network.css', 'text/css', 'an-'],
     ['/assets/music-drive.mjs', 'application/javascript', 'mountMusicDrive'],
@@ -143,6 +143,9 @@ async function verifyServedRoutesAndHeaders() {
   }
 }
 
+const redirects = await fs.readFile(path.join(rootDir,'_redirects'),'utf8');
+assert.ok(redirects.includes('/account https://studio.jamaldrenthe.com/hub/ 302'));
+assert.ok(redirects.includes('/account.html https://studio.jamaldrenthe.com/hub/ 302'));
 await verifyFilesAndSyntax();
 await verifyServedRoutesAndHeaders();
 console.log('PASS: JD-Studio-285 static build, routes (/account, /inloggen), JS/CSS assets, and Content-Type checks succeeded.');
