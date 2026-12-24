@@ -76,8 +76,15 @@ test('mobile account dashboard signs in on the same Firebase project, lists priv
   const origin='http://127.0.0.1:'+server.address().port;
   const btn=name=>page.getByRole('button',{name,exact:true});
   await page.goto(origin+'/inloggen.html');
-  await btn('Inloggen met Google').click();
-  await page.waitForURL('**/account.html');
+  await page.route('https://studio.jamaldrenthe.com/hub/',r=>r.fulfill({contentType:'text/html',body:'<h1>Local test of Hub destination</h1>'}));
+  await btn('Verder met Google via Member Hub').click();
+  await page.waitForURL('https://studio.jamaldrenthe.com/hub/');
+  await page.getByRole('heading',{name:'Local test of Hub destination'}).waitFor();
+  // Retain regression coverage for legacy components reused by the Hub.
+  // This fixture only mounts the local legacy page; production redirects.
+  await page.goto(origin+'/inloggen.html');
+  await page.evaluate(()=>sessionStorage.setItem('signed-in','yes'));
+  await page.goto(origin+'/account.html');
   await page.getByText('Welkom, Luna',{exact:true}).waitFor();
   assert.equal(await page.locator('#account-plan').innerText(),'Pro');
   assert.ok(await page.locator('#account-admin-nav').isHidden());

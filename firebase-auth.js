@@ -9,10 +9,6 @@ import { studioFirebaseConfig } from './studio-firebase-config.js';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {
   getAuth,
-  GoogleAuthProvider,
-  signInWithPopup,
-  setPersistence,
-  browserSessionPersistence,
   sendPasswordResetEmail,
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import {
@@ -144,7 +140,7 @@ async function redirectToStudio(username, password, remember, profile) {
     if (typeof code !== 'string' || !/^[a-f0-9]{64}$/.test(code)) throw Error();
     port1.postMessage({code});
     if (!(await receive()).ready) throw fail();
-    window.location.replace(STUDIO_URL + '#handoff=' + code);
+    window.location.replace(STUDIO_URL + '?hub=1#handoff=' + code);
   } catch (error) {
     port1.postMessage({cancel:true});
     throw error?.code ? error : fail();
@@ -395,28 +391,13 @@ for (const form of [signupForm, loginForm, resetForm]) {
 }
 
 
-// Google uses the existing Firebase project and a first-party auth session on
-// this domain. No provider token or credentials are placed into the URL.
+// Google authentication now happens directly on the canonical Member Hub.
+// Clicking the Hub's Google button creates the same-origin Firebase session;
+// provider tokens and credentials never cross subdomains through URLs.
 const googleButton = document.getElementById('login-google');
 if (googleButton) {
   googleButton.disabled = false;
-  googleButton.addEventListener('click', async () => {
-    const status = document.getElementById('login-google-status');
-    googleButton.disabled = true;
-    status.textContent = 'Google openen…';
-    try {
-      if (!document.getElementById('login-remember')?.checked) {
-        await setPersistence(auth, browserSessionPersistence);
-      }
-      const provider = new GoogleAuthProvider();
-      provider.setCustomParameters({prompt:'select_account'});
-      await signInWithPopup(auth, provider);
-      location.assign(new URL('account.html', location.href).href);
-    } catch (error) {
-      status.textContent = error?.code === 'auth/popup-blocked'
-        ? 'Je browser blokkeerde het Google venster. Sta pop-ups toe en probeer opnieuw.'
-        : error?.code === 'auth/popup-closed-by-user' ? 'Google aanmelden geannuleerd.' : 'Google aanmelden is niet gelukt. Probeer opnieuw.';
-      googleButton.disabled = false;
-    }
+  googleButton.addEventListener('click', () => {
+    location.assign(new URL('hub/',STUDIO_URL).href);
   });
 }
